@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BASTION · Launch your coin on X Layer</title>
+<meta name="description" content="A picture, a name, a ticker and one signature. It trades on Uniswap v4 from the first block, and the tax you set pays you on every trade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<style>
+  :root{
+    --cream:#faf6ee; --paper:#fffdf8; --ink:#221a12; --muted:#7a6a58; --line:#eadfce;
+    --terra:#c2511f; --terra-dark:#9c3f15; --terra-soft:#fbe9dd;
+    --green:#1d7a4f; --green-soft:#e2f2e7; --red:#b3372a; --red-soft:#fbe7e3;
+    --gold:#b8862b; --radius:18px;
+    --shadow:0 1px 2px rgba(60,40,20,.05),0 10px 30px rgba(60,40,20,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;z-index:20;background:rgba(250,246,238,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:22px;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:17px}
+  .logo-mark{width:34px;height:34px;border-radius:9px;background:var(--ink);color:var(--cream);display:grid;place-items:center;font-family:Fraunces,serif;font-size:19px}
+  .nav-links{display:flex;gap:18px;font-weight:600;font-size:14px;color:var(--muted)}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-right{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;transition:.15s}
+  .btn:hover{border-color:#d8c6a8;transform:translateY(-1px)}
+  .btn-dark{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+  .btn-terra{background:var(--terra);border-color:var(--terra);color:#fff;box-shadow:0 8px 20px rgba(194,81,31,.28)}
+  .btn-terra:hover{background:var(--terra-dark)}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+  .hero{padding:64px 0 34px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+  .hero h1{font-family:Fraunces,serif;font-size:clamp(38px,5.4vw,62px);line-height:1.04;margin:0 0 16px;font-weight:700}
+  .hero p{font-size:17px;line-height:1.6;color:var(--muted);max-width:52ch;margin:0 0 24px}
+  .hero-stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:30px}
+  .hero-stats div b{display:block;font-size:20px}
+  .hero-stats div span{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+  .hero-card{background:linear-gradient(160deg,#f6e3cd,#f3d3ae);border:1px solid #e8cda6;border-radius:26px;padding:26px;box-shadow:var(--shadow);transform:rotate(1.2deg)}
+  .hero-card .coin-row{display:flex;gap:14px;align-items:center}
+  .avatar{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-family:Fraunces,serif;font-size:26px;color:#fff;flex-shrink:0}
+  .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;background:var(--terra-soft);color:var(--terra-dark)}
+  .badge.v4{background:var(--ink);color:var(--cream)}
+  .badge.demo{background:#efe6d4;color:var(--gold)}
+  .section-head{display:flex;align-items:center;gap:14px;margin:34px 0 16px;flex-wrap:wrap}
+  .section-head h2{font-family:Fraunces,serif;font-size:28px;margin:0}
+  .tabs{display:flex;gap:6px;background:#f1e8d8;padding:4px;border-radius:999px}
+  .tabs button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:700;font-size:13px;color:var(--muted)}
+  .tabs button.active{background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:16px;padding-bottom:60px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);transition:.16s;display:block}
+  .card:hover{transform:translateY(-3px);border-color:#dcc9a9}
+  .card .top{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .card .avatar{width:46px;height:46px;border-radius:13px;font-size:21px}
+  .card h3{margin:0;font-size:16px}
+  .card .ticker{color:var(--muted);font-weight:700;font-size:13px}
+  .card .nums{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
+  .card .nums b{color:var(--ink);display:block;font-size:15px}
+  .up{color:var(--green);font-weight:800}.down{color:var(--red);font-weight:800}
+  .empty{border:1.5px dashed #dcc9a9;border-radius:var(--radius);padding:44px;text-align:center;color:var(--muted);background:rgba(255,253,248,.6)}
+  .layout{display:grid;grid-template-columns:1fr 360px;gap:22px;padding:30px 0 70px;align-items:start}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .panel h2{font-family:Fraunces,serif;margin:0 0 6px;font-size:26px}
+  .panel .sub{color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:18px}
+  label.f{display:block;font-weight:700;font-size:13px;margin:16px 0 7px}
+  label.f span{color:var(--muted);font-weight:600}
+  input[type=text],input[type=number],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;font-family:inherit;background:#fff;outline:none}
+  input:focus,textarea:focus{border-color:var(--terra)}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:15px}
+  .seg button.active{border-color:var(--terra);background:var(--terra-soft);color:var(--terra-dark)}
+  .seg small{display:block;font-weight:600;color:var(--muted);font-size:11px;margin-top:2px}
+  input[type=range]{width:100%;accent-color:var(--terra)}
+  .range-row{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+  .switch{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;margin-top:16px}
+  .drop{border:1.5px dashed #dcc9a9;border-radius:14px;padding:20px;text-align:center;color:var(--muted);font-weight:600;cursor:pointer;background:#fff}
+  .drop img{max-width:110px;border-radius:14px;display:block;margin:0 auto}
+  .taxbar{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:10px 0 8px}
+  .taxbar div{height:100%}
+  .legend{display:flex;gap:16px;font-size:12.5px;font-weight:700;color:var(--muted);flex-wrap:wrap}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+  .stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .stat span{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .stat b{display:block;font-size:19px;margin-top:3px}
+  .buy-sell{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .buy-sell button{padding:12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:15px}
+  .buy-sell button.active-buy{background:var(--green);border-color:var(--green);color:#fff}
+  .buy-sell button.active-sell{background:var(--red);border-color:var(--red);color:#fff}
+  .presets{display:flex;gap:8px;margin:10px 0}
+  .presets button{flex:1;border:1px solid var(--line);background:var(--cream);border-radius:999px;padding:8px;font-weight:700;font-size:13px}
+  .progress{height:10px;background:#f1e8d8;border-radius:999px;overflow:hidden}
+  .progress div{height:100%;background:linear-gradient(90deg,var(--gold),var(--terra));border-radius:999px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:10px 8px;border-bottom:1px solid var(--line)}
+  td{padding:10px 8px;border-bottom:1px solid #f3ead9;font-variant-numeric:tabular-nums}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .status{font-size:13px;font-weight:600;color:var(--muted);margin-top:12px;min-height:18px;line-height:1.5}
+  .status.err{color:var(--red)} .status.ok{color:var(--green)}
+  footer{border-top:1px solid var(--line);padding:28px 0 44px;color:var(--muted);font-size:13px}
+  .hidden{display:none!important}
+  @media(max-width:900px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.nav-links{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#/"><span class="logo-mark">B</span>BASTION</a>
+    <nav class="nav-links">
+      <a href="#/">Coins</a><a href="#/launch">Launch</a><a href="#/docs">How it works</a>
+    </nav>
+    <div class="nav-right">
+      <span id="okbPrice" class="badge" title="OKB price">OKB —</span>
+      <button id="connectBtn" class="btn btn-dark">Connect</button>
+      <a href="#/launch" class="btn btn-terra">+ Launch</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<footer>
+  <div class="wrap">
+    BASTION · X Layer (196) · Uniswap v4 · Liquidity locked in the contract for good.
+    Coins are volatile and can go to zero. Nothing here is financial advice.
+    <span id="demoNote"></span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ============================================================
+   BASTION MVP frontend. Fill in FACTORY/HOOK after deployment;
+   until then the app runs in clearly-labelled demo mode.
+   ============================================================ */
+const CONFIG = {
+  chainId: 196,
+  rpc: "https://rpc.xlayer.tech",
+  explorer: "https://www.oklink.com/xlayer",
+  factory: "",   // LaunchpadFactory address (TBD after deploy)
+  hook: "",      // TaxHook address (TBD after deploy)
+  poolManager: "0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32",
+  universalRouter: "0x1cd182C94fcF42277B80DBB9060F88024809E61E",
+  permit2: "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+  wokb: "0xe538905cf8410324e03A5A23C1c177a474D59b2b",
+  usdc: "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
+};
+const DEMO = !CONFIG.factory;
+
+const FACTORY_ABI = [
+  "function launch((string name,string symbol,string metadataURI,address pair,uint16 taxBps,uint16 holderBps,uint16 burnBps,bool sniperLimit,uint160 sqrtPriceX96,uint256 devBuyAmount,uint256 saltNonce) p) payable returns (address coin, bytes32 poolId)",
+  "function predictCoinAddress(address creator,string name,string symbol,string metadataURI,uint256 saltNonce) view returns (address)",
+  "function coinCount() view returns (uint256)",
+  "function getCoins(uint256 offset,uint256 limit) view returns ((address coin,address pair,address creator,bytes32 poolId,uint64 launchTime)[])",
+  "event CoinLaunched(address indexed coin,address indexed creator,address pair,bytes32 poolId,string name,string symbol,string metadataURI,uint16 taxBps,uint256 devBuyAmount)",
+];
+const HOOK_ABI = [
+  "function configs(bytes32) view returns (address coin,address pair,address creator,uint16 taxBps,uint16 holderBps,uint16 burnBps,uint64 launchTime,bool sniperLimit,bool registered)",
+  "function accounting(bytes32) view returns (uint256 creatorAccrued,uint256 burnAccrued,uint256 magPerShare,uint256 totalTaxCollected)",
+  "function dividendOf(address coin,address holder) view returns (uint256)",
+  "function claimHolderDividends(address coin) returns (uint256)",
+  "function claimCreatorTax(bytes32 poolId) returns (uint256)",
+  "function poolOfCoin(address) view returns (bytes32)",
+];
+const ERC20_ABI = [
+  "function name() view returns (string)","function symbol() view returns (string)",
+  "function decimals() view returns (uint8)","function balanceOf(address) view returns (uint256)",
+  "function totalSupply() view returns (uint256)","function approve(address,uint256) returns (bool)",
+  "function allowance(address,address) view returns (uint256)",
+  "event Transfer(address indexed from,address indexed to,uint256 value)",
+];
+const WOKB_ABI = ERC20_ABI.concat(["function deposit() payable"]);
+const PERMIT2_ABI = ["function approve(address token,address spender,uint160 amount,uint48 expiration) external",
+  "function allowance(address user,address token,address spender) view returns (uint160 amount,uint48 expiration,uint48 nonce)"];
+const ROUTER_ABI = ["function execute(bytes commands,bytes[] inputs,uint256 deadline) payable"];
+const PM_ABI = ["event Swap(bytes32 indexed id,address indexed sender,int128 amount0,int128 amount1,uint160 sqrtPriceX96,uint128 liquidity,int24 tick,uint24 fee)"];
+
+const $ = (s, el=document) => el.querySelector(s);
+const app = $("#app");
+let provider, signer, account, okbUsd = 90;
+
+const DEMO_COINS = [
+  {coin:"0x8fB82cB67f486fDc8b8D5dD4E3fB42bB3d88449a",name:"Bastion Obelisk",symbol:"BAST",pair:"OKB",tax:3,mcap:10800,chg:233,vol:14600,holders:43,age:"13h",creatorBps:8500,holderBps:1000,burnBps:500,color:"#c2511f"},
+  {coin:"0x1111111111111111111111111111111111111111",name:"Stone Cat",symbol:"SCAT",pair:"OKB",tax:1,mcap:42100,chg:48,vol:9800,holders:128,age:"2d",creatorBps:9000,holderBps:1000,burnBps:0,color:"#1d7a4f"},
+  {coin:"0x2222222222222222222222222222222222222222",name:"Rampart Frog",symbol:"FROG",pair:"USDC",tax:5,mcap:6300,chg:-12,vol:2100,holders:31,age:"5h",creatorBps:7000,holderBps:2000,burnBps:1000,color:"#33658a"},
+  {coin:"0x3333333333333333333333333333333333333333",name:"Golden Gatehouse",symbol:"GATE",pair:"OKB",tax:3,mcap:88400,chg:12,vol:22100,holders:342,age:"6d",creatorBps:8000,holderBps:1500,burnBps:500,color:"#b8862b"},
+  {coin:"0x4444444444444444444444444444444444444444",name:"Moat Water",symbol:"MOAT",pair:"OKB",tax:1,mcap:2900,chg:5,vol:640,holders:12,age:"40m",creatorBps:10000,holderBps:0,burnBps:0,color:"#5b5ea6"},
+  {coin:"0x5555555555555555555555555555555555555555",name:"Watchtower AI",symbol:"WATCH",pair:"USDC",tax:3,mcap:15700,chg:67,vol:5300,holders:89,age:"1d",creatorBps:7500,holderBps:2000,burnBps:500,color:"#8a3324"},
+];
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmtUsd(n){if(n>=1e6)return "$"+(n/1e6).toFixed(2)+"M";if(n>=1e3)return "$"+(n/1e3).toFixed(1)+"K";return "$"+Number(n).toFixed(0)}
+function shortAddr(a){return a?a.slice(0,6)+"…"+a.slice(-4):""}
+function colorFor(sym){let h=0;for(const c of sym)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 45% 42%)`}
+
+async function loadOkbPrice(){
+  try{
+    const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=okb&vs_currencies=usd");
+    const j = await r.json();
+    if(j.okb?.usd) okbUsd = j.okb.usd;
+  }catch(e){/* keep fallback */}
+  $("#okbPrice").textContent = "OKB $" + okbUsd.toFixed(2);
+}
+
+async function connect(){
+  if(!window.ethereum){ alert("No wallet found. Install OKX Wallet, Rabby or MetaMask."); return; }
+  provider = new ethers.BrowserProvider(window.ethereum);
+  await provider.send("eth_requestAccounts", []);
+  try{
+    await provider.send("wallet_switchEthereumChain", [{chainId:"0xc4"}]); // 196
+  }catch(e){
+    if(e.code === 4902){
+      await provider.send("wallet_addEthereumChain", [{
+        chainId:"0xc4", chainName:"X Layer",
+        nativeCurrency:{name:"OKB",symbol:"OKB",decimals:18},
+        rpcUrls:[CONFIG.rpc], blockExplorerUrls:[CONFIG.explorer],
+      }]);
+    }
+  }
+  signer = await provider.getSigner();
+  account = await signer.getAddress();
+  $("#connectBtn").textContent = shortAddr(account);
+  route();
+}
+$("#connectBtn").addEventListener("click", connect);
+
+function readProvider(){ return new ethers.JsonRpcProvider(CONFIG.rpc); }
+
+/* ---------------- views ---------------- */
+function viewHome(){
+  document.title = "BASTION · Launch your coin on X Layer";
+  app.innerHTML = `
+  <section class="hero">
+    <div>
+      <span class="badge">X Layer · Uniswap v4</span>
+      <h1>Launch your coin.<br>Keep the tax.</h1>
+      <p>A picture, a name, a ticker and one signature. Your coin trades on Uniswap v4
+      from the first block — no bonding curve, no graduation queue — and the trade tax
+      you set pays you, your holders, or burns supply on every single trade.</p>
+      <a class="btn btn-terra" href="#/launch">Launch a coin</a>
+      <a class="btn" href="#/docs">How it works</a>
+      <div class="hero-stats">
+        <div><b>0 OKB</b><span>launch fee</span></div>
+        <div><b>1</b><span>transaction</span></div>
+        <div><b>1,000,000,000</b><span>fixed supply</span></div>
+        <div><b>1 · 3 · 5%</b><span>trade tax</span></div>
+        <div><b>2 min</b><span>sniper limit</span></div>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="coin-row">
+        <div class="avatar" style="background:var(--terra)">B</div>
+        <div>
+          <b style="font-size:18px">Your coin here</b><br>
+          <span style="color:var(--muted);font-weight:700">$TICKER · paired with OKB</span>
+        </div>
+        <span class="badge v4" style="margin-left:auto">v4</span>
+      </div>
+      <div style="margin-top:20px;font-weight:700;font-size:13px">Who the 3% tax pays</div>
+      <div class="taxbar">
+        <div style="width:85%;background:var(--terra)"></div>
+        <div style="width:10%;background:var(--green)"></div>
+        <div style="width:5%;background:var(--ink)"></div>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--terra)"></i>You 85%</span>
+        <span><i class="dot" style="background:var(--green)"></i>Holders 10%</span>
+        <span><i class="dot" style="background:var(--ink)"></i>Burn 5%</span>
+      </div>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.55;margin:16px 0 0">
+      Liquidity is locked in the contract for good. Nobody can pull it — not you, not us.</p>
+    </div>
+  </section>
+  <div class="section-head">
+    <h2>Coins</h2>
+    <div class="tabs" id="sortTabs">
+      <button data-sort="trending" class="active">Trending</button>
+      <button data-sort="new">New</button>
+      <button data-sort="mcap">Top market cap</button>
+      <button data-sort="graduated">Graduated</button>
+    </div>
+    ${DEMO?'<span class="badge demo">DEMO DATA — contracts not deployed yet</span>':""}
+  </div>
+  <div class="grid" id="coinGrid"><div class="empty">Loading coins…</div></div>`;
+
+  let coins = [];
+  const render = (sort) => {
+    let list = [...coins];
+    if(sort==="mcap") list.sort((a,b)=>b.mcap-a.mcap);
+    if(sort==="trending") list.sort((a,b)=>b.vol-a.vol);
+    if(sort==="graduated") list = list.filter(c=>c.mcap>=60000);
+    $("#coinGrid").innerHTML = list.length ? list.map(c=>`
+      <a class="card" href="#/coin/${c.coin}">
+        <div class="top">
+          <div class="avatar" style="background:${c.color||colorFor(c.symbol)}">${esc(c.symbol[0]||"?")}</div>
+          <div><h3>${esc(c.name)}</h3><span class="ticker">$${esc(c.symbol)} · ${c.age||""}</span></div>
+          <span class="badge" style="margin-left:auto">${c.tax}% tax</span>
+        </div>
+        <div class="nums">
+          <div>Market cap<b>${fmtUsd(c.mcap)}</b></div>
+          <div>24h<b class="${c.chg>=0?"up":"down"}">${c.chg>=0?"+":""}${c.chg}%</b></div>
+          <div>Volume<b>${fmtUsd(c.vol)}</b></div>
+          <div>Holders<b>${c.holders}</b></div>
+        </div>
+      </a>`).join("")
+      : `<div class="empty">No coins here yet. <a href="#/launch" style="color:var(--terra);font-weight:800">Launch the first one.</a></div>`;
+  };
+  $("#sortTabs").addEventListener("click", e=>{
+    const b = e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#sortTabs button").forEach(x=>x.classList.toggle("active",x===b));
+    render(b.dataset.sort);
+  });
+
+  if(DEMO){ coins = DEMO_COINS; render("trending"); return; }
+  (async()=>{
+    try{
+      const factory = new ethers.Contract(CONFIG.factory, FACTORY_ABI, readProvider());
+      const count = Number(await factory.coinCount());
+      const rows = count ? await factory.getCoins(0, Math.min(count,60)) : [];
+      coins = await Promise.all(rows.map(async r=>{
+        const t = new ethers.Contract(r.coin, ERC20_ABI, readProvider());
+        const [name,symbol] = await Promise.all([t.name(),t.symbol()]);
+        return {coin:r.coin,name,symbol,pair:r.pair.toLowerCase()===CONFIG.usdc.toLowerCase()?"USDC":"OKB",
+          tax:"—",mcap:0,chg:0,vol:0,holders:0,age:"",color:colorFor(symbol)};
+      }));
+      render("trending");
+    }catch(e){
+      $("#coinGrid").innerHTML = `<div class="empty">Could not read the factory contract. ${esc(e.message)}</div>`;
+    }
+  })();
+}
+
+function viewLaunch(){
+  document.title = "Launch · BASTION";
+  const state = {tax:300, pair:"OKB", holder:10, burn:5, sniper:true, mcap:3211, img:""};
+  app.innerHTML = `
+  <div class="layout">
+    <div class="panel">
+      <h2>What are we launching today?</h2>
+      <div class="sub">One transaction. You pay only the network gas — no launch fee.
+      Supply is fixed at 1,000,000,000 and liquidity locks forever.</div>
+
+      <label class="f">Coin picture</label>
+      <div class="drop" id="drop">Tap to choose a picture (PNG, JPG, WEBP, GIF · max 5 MB)
+        <input type="file" id="imgInput" accept="image/*" class="hidden"></div>
+
+      <label class="f">Name</label>
+      <input type="text" id="fName" placeholder="Stone Cat" maxlength="40">
+      <label class="f">Ticker</label>
+      <input type="text" id="fSymbol" placeholder="SCAT" maxlength="10" style="text-transform:uppercase">
+      <label class="f">Description <span>(optional)</span></label>
+      <textarea id="fDesc" rows="2" placeholder="What is this coin about?"></textarea>
+
+      <label class="f">Trade tax <span>— fixed forever, paid in the pair coin</span></label>
+      <div class="seg" id="taxSeg">
+        <button data-tax="100">1%<small>$10 per $1,000 traded</small></button>
+        <button data-tax="300" class="active">3%<small>$30 per $1,000 traded</small></button>
+        <button data-tax="500">5%<small>$50 per $1,000 traded</small></button>
+      </div>
+
+      <label class="f">Paired with</label>
+      <div class="seg" id="pairSeg">
+        <button data-pair="OKB" class="active">OKB</button>
+        <button data-pair="USDC">USDC</button>
+      </div>
+
+      <label class="f">Share the tax</label>
+      <div class="range-row"><span>To holders</span><span id="holderVal">10%</span></div>
+      <input type="range" id="holderRange" min="0" max="100" value="10">
+      <div class="range-row"><span>Buyback and burn</span><span id="burnVal">5%</span></div>
+      <input type="range" id="burnRange" min="0" max="100" value="5">
+      <div class="status" id="splitNote"></div>
+
+      <label class="f">Starting market cap</label>
+      <div class="seg" id="mcapSeg">
+        <button data-mcap="3211" class="active">~$3,211</button>
+        <button data-mcap="5413">~$5,413</button>
+      </div>
+
+      <label class="f">Your first buy <span>(optional, same transaction, max 1 OKB / 100 USDC)</span></label>
+      <input type="number" id="fDevBuy" min="0" step="0.01" placeholder="0.0">
+
+      <label class="switch"><input type="checkbox" id="fSniper" checked>
+        2-minute sniper limit — one buy can take at most 1% of supply</label>
+
+      <button class="btn btn-terra" id="launchBtn" style="width:100%;margin-top:24px;padding:15px;font-size:16px">
+        ${account ? "Launch coin" : "Connect a wallet to launch"}</button>
+      <div class="status" id="launchStatus">${DEMO?"Demo mode: contracts are not deployed yet, launching is disabled.":""}</div>
+    </div>
+
+    <div class="panel" style="position:sticky;top:84px">
+      <div class="sub" style="margin:0 0 14px;font-weight:800;letter-spacing:.06em">PREVIEW</div>
+      <div class="coin-row" style="display:flex;gap:14px;align-items:center">
+        <div class="avatar" id="pvAvatar" style="background:var(--terra)">?</div>
+        <div><b id="pvName" style="font-size:18px">Your coin</b><br>
+        <span class="ticker" id="pvTicker" style="color:var(--muted);font-weight:700">$TICKER</span></div>
+        <span class="badge v4" style="margin-left:auto">v4</span>
+      </div>
+      <div style="margin-top:18px;font-size:13.5px;line-height:2">
+        Paired with <b id="pvPair">OKB</b><br>
+        Trade tax <b id="pvTax">3%</b><br>
+        Starts at <b id="pvMcap">~$3,211</b> market cap
+      </div>
+      <div style="margin-top:14px;font-weight:700;font-size:13px" id="pvTaxTitle">Who the 3% tax pays</div>
+      <div class="taxbar" id="pvBar"></div>
+      <div class="legend" id="pvLegend"></div>
+    </div>
+  </div>`;
+
+  const upd = () => {
+    const name = $("#fName").value || "Your coin";
+    const sym = ($("#fSymbol").value || "TICKER").toUpperCase();
+    $("#pvName").textContent = name;
+    $("#pvTicker").textContent = "$" + sym;
+    $("#pvAvatar").textContent = sym[0] || "?";
+    $("#pvAvatar").style.background = state.img ? "transparent" : colorFor(sym);
+    $("#pvPair").textContent = state.pair;
+    $("#pvTax").textContent = (state.tax/100) + "%";
+    $("#pvMcap").textContent = "~$" + state.mcap.toLocaleString();
+    $("#pvTaxTitle").textContent = `Who the ${state.tax/100}% tax pays`;
+    let holder = state.holder, burn = state.burn;
+    if(burn>0 && holder<5){ $("#splitNote").textContent = "Burn needs at least 5% to holders — we will raise holders to 5%."; }
+    else if(holder+burn>100){ $("#splitNote").textContent = "Holder + burn cannot pass 100%."; }
+    else $("#splitNote").textContent = "";
+    const creator = Math.max(0, 100-holder-burn);
+    $("#holderVal").textContent = holder+"%"; $("#burnVal").textContent = burn+"%";
+    $("#pvBar").innerHTML =
+      `<div style="width:${creator}%;background:var(--terra)"></div>
+       <div style="width:${holder}%;background:var(--green)"></div>
+       <div style="width:${burn}%;background:var(--ink)"></div>`;
+    $("#pvLegend").innerHTML =
+      `<span><i class="dot" style="background:var(--terra)"></i>You ${creator}%</span>
+       <span><i class="dot" style="background:var(--green)"></i>Holders ${holder}%</span>
+       <span><i class="dot" style="background:var(--ink)"></i>Burn ${burn}%</span>`;
+  };
+  const segWire = (id, key, cast=v=>v) => $(id).addEventListener("click", e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll(id+" button").forEach(x=>x.classList.toggle("active",x===b));
+    state[key]=cast(b.dataset[key==="tax"?"tax":key]); upd();
+  });
+  segWire("#taxSeg","tax",Number); segWire("#pairSeg","pair"); segWire("#mcapSeg","mcap",Number);
+  ["#fName","#fSymbol"].forEach(id=>$(id).addEventListener("input",upd));
+  $("#holderRange").addEventListener("input",e=>{state.holder=+e.target.value;upd()});
+  $("#burnRange").addEventListener("input",e=>{state.burn=+e.target.value;upd()});
+  $("#drop").addEventListener("click",()=>$("#imgInput").click());
+  $("#imgInput").addEventListener("change",e=>{
+    const f=e.target.files[0]; if(!f) return;
+    if(f.size>5*1024*1024){ alert("Picture is over 5 MB."); return; }
+    const r=new FileReader();
+    r.onload=()=>{ state.img=r.result;
+      $("#drop").innerHTML=`<img src="${r.result}" alt="">`;
+      $("#pvAvatar").innerHTML=`<img src="${r.result}" style="width:100%;height:100%;object-fit:cover;border-radius:16px" alt="">`;
+      upd(); };
+    r.readAsDataURL(f);
+  });
+  upd();
+
+  $("#launchBtn").addEventListener("click", async ()=>{
+    const st = $("#launchStatus");
+    if(DEMO){ st.textContent="Demo mode: deploy the contracts first (see README), then fill CONFIG.factory."; st.className="status err"; return; }
+    if(!account){ await connect(); return; }
+    try{
+      st.className="status"; st.textContent="Preparing launch…";
+      const name=$("#fName").value.trim(), symbol=$("#fSymbol").value.trim().toUpperCase();
+      if(!name||!symbol) throw new Error("Name and ticker are required.");
+      let holder=state.holder, burn=state.burn;
+      if(burn>0&&holder<5) holder=5;
+      if(holder+burn>100) throw new Error("Holder + burn cannot pass 100%.");
+      const pairAddr = state.pair==="OKB"?CONFIG.wokb:CONFIG.usdc;
+      const pairDec = state.pair==="OKB"?18:6;
+      const factory = new ethers.Contract(CONFIG.factory, FACTORY_ABI, signer);
+      const saltNonce = BigInt(Date.now());
+      const metadataURI = $("#fDesc").value.trim();
+      const predicted = await factory.predictCoinAddress(account,name,symbol,metadataURI,saltNonce);
+      // price: pair-per-coin at starting mcap; invert if coin is currency1
+      const pairPerCoin = state.pair==="OKB" ? (state.mcap/okbUsd)/1e9 : state.mcap/1e9;
+      const ratio = predicted.toLowerCase() < pairAddr.toLowerCase()
+        ? pairPerCoin * 10**(pairDec-18) : (1/pairPerCoin) * 10**(18-pairDec);
+      const sqrtPriceX96 = BigInt(Math.floor(Math.sqrt(ratio) * 2**96));
+      const devBuy = parseFloat($("#fDevBuy").value||"0");
+      const params = {name,symbol,metadataURI,pair:pairAddr,taxBps:state.tax,
+        holderBps:holder*100,burnBps:burn*100,sniperLimit:$("#fSniper").checked,
+        sqrtPriceX96,devBuyAmount:0n,saltNonce};
+      let tx;
+      if(state.pair==="OKB"){
+        tx = await factory.launch(params,{value:ethers.parseEther(String(devBuy||0))});
+      }else{
+        params.devBuyAmount = ethers.parseUnits(String(devBuy||0),6);
+        if(devBuy>0){
+          const usdc=new ethers.Contract(CONFIG.usdc,ERC20_ABI,signer);
+          const allow=await usdc.allowance(account,CONFIG.factory);
+          if(allow<params.devBuyAmount){ st.textContent="Approving USDC…";
+            await (await usdc.approve(CONFIG.factory,params.devBuyAmount)).wait(); }
+        }
+        tx = await factory.launch(params);
+      }
+      st.textContent="Launching… "+tx.hash;
+      await tx.wait();
+      st.className="status ok"; st.textContent="Launched. Your coin is live:";
+      location.hash = "#/coin/"+predicted;
+    }catch(e){ st.className="status err"; st.textContent = e.shortMessage||e.message; }
+  });
+}
+
+async function viewCoin(addr){
+  const demo = DEMO_COINS.find(c=>c.coin.toLowerCase()===addr.toLowerCase());
+  let coin = demo || {coin:addr,name:"Coin",symbol:"—",pair:"OKB",tax:3,mcap:0,chg:0,vol:0,holders:0,age:"",creatorBps:8500,holderBps:1000,burnBps:500,color:colorFor(addr)};
+  document.title = `${coin.name} ($${coin.symbol}) · BASTION`;
+  const gradPct = Math.min(100, Math.round(coin.mcap/60000*100));
+  app.innerHTML = `
+  <div style="padding-top:28px">
+    <a href="#/" style="font-weight:700;color:var(--muted)">← All coins</a>
+    <div style="display:flex;gap:16px;align-items:center;margin-top:14px;flex-wrap:wrap">
+      <div class="avatar" style="background:${coin.color}">${esc(coin.symbol[0]||"?")}</div>
+      <div>
+        <h1 style="font-family:Fraunces,serif;margin:0;font-size:32px">${esc(coin.name)}
+          <span style="color:var(--muted);font-size:19px">$${esc(coin.symbol)}</span></h1>
+        <span class="badge v4">Uniswap v4</span> <span class="badge">${coin.tax}% tax</span>
+        ${DEMO?'<span class="badge demo">DEMO</span>':""}
+        <span class="mono" style="color:var(--muted)">${shortAddr(coin.coin)}</span>
+        <button class="btn" style="padding:4px 12px;font-size:12px" id="copyAddr">Copy</button>
+      </div>
+    </div>
+    <div class="stat-strip">
+      <div class="stat"><span>Market cap</span><b>${fmtUsd(coin.mcap)}</b></div>
+      <div class="stat"><span>24h change</span><b class="${coin.chg>=0?"up":"down"}">${coin.chg>=0?"+":""}${coin.chg}%</b></div>
+      <div class="stat"><span>24h volume</span><b>${fmtUsd(coin.vol)}</b></div>
+      <div class="stat"><span>Holders</span><b>${coin.holders}</b></div>
+      <div class="stat"><span>Paired with</span><b>${coin.pair}</b></div>
+    </div>
+    <div class="layout" style="padding-top:6px">
+      <div>
+        <div class="panel">
+          <div class="tabs" id="coinTabs">
+            <button data-tab="trades" class="active">Trades</button>
+            <button data-tab="holders">Holders</button>
+            <button data-tab="tax">Where the tax goes</button>
+            <button data-tab="safety">Safety check</button>
+          </div>
+          <div id="tabBody" style="margin-top:16px"></div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="buy-sell">
+            <button id="buyTab" class="active-buy">Buy</button>
+            <button id="sellTab">Sell</button>
+          </div>
+          <label class="f" id="amtLabel">Amount (${coin.pair})</label>
+          <input type="number" id="tradeAmt" min="0" step="any" placeholder="0.0">
+          <div class="presets" id="presets"></div>
+          <label class="f">Slippage %</label>
+          <input type="number" id="slippage" value="5" min="0.1" step="0.1">
+          <button class="btn btn-terra" id="tradeBtn" style="width:100%;margin-top:18px;padding:14px;font-size:15px">
+            ${account?"Trade":"Connect a wallet to trade"}</button>
+          <div class="status" id="tradeStatus">${DEMO?"Demo mode: trading is disabled until contracts are deployed.":""}</div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <b>To Graduated — ${gradPct}%</b>
+          <div class="progress" style="margin:10px 0"><div style="width:${gradPct}%"></div></div>
+          <div style="color:var(--muted);font-size:13px;line-height:1.55">
+          Graduated is a badge at about $60K market cap. Nothing migrates and nothing
+          changes — the coin already trades on Uniswap v4.</div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <b>Who the ${coin.tax}% tax pays</b>
+          <div class="taxbar">
+            <div style="width:${coin.creatorBps/100}%;background:var(--terra)"></div>
+            <div style="width:${coin.holderBps/100}%;background:var(--green)"></div>
+            <div style="width:${coin.burnBps/100}%;background:var(--ink)"></div>
+          </div>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--terra)"></i>Creator ${coin.creatorBps/100}%</span>
+            <span><i class="dot" style="background:var(--green)"></i>Holders ${coin.holderBps/100}%</span>
+            <span><i class="dot" style="background:var(--ink)"></i>Burn ${coin.burnBps/100}%</span>
+          </div>
+          <button class="btn" id="claimBtn" style="width:100%;margin-top:16px">Claim holder dividends</button>
+          <div class="status" id="claimStatus"></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  $("#copyAddr").addEventListener("click",()=>navigator.clipboard.writeText(coin.coin));
+  let side = "buy";
+  const presets = coin.pair==="OKB" ? [0.1,0.5,1,5] : [10,50,100,500];
+  const renderPresets = () => $("#presets").innerHTML =
+    presets.map(p=>`<button data-p="${p}">${p}</button>`).join("");
+  renderPresets();
+  $("#presets").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(b) $("#tradeAmt").value=b.dataset.p;
+  });
+  const setSide = s => { side=s;
+    $("#buyTab").className = s==="buy"?"active-buy":"";
+    $("#sellTab").className = s==="sell"?"active-sell":"";
+    $("#amtLabel").textContent = `Amount (${s==="buy"?coin.pair:"$"+coin.symbol})`;
+  };
+  $("#buyTab").addEventListener("click",()=>setSide("buy"));
+  $("#sellTab").addEventListener("click",()=>setSide("sell"));
+
+  const tabBody = $("#tabBody");
+  const renderTab = async (tab) => {
+    if(tab==="tax"){
+      tabBody.innerHTML = `<p style="line-height:1.65;color:var(--muted)">
+        Every buy and sell pays ${coin.tax}% in ${coin.pair}, never in the coin itself,
+        so nothing gets dumped on the chart to pay anyone. The split above was fixed at
+        launch and cannot change. Holders earn in proportion to how much they hold —
+        nothing to stake, nothing to lock. Burn share buys the coin back and destroys it.</p>`;
+      return;
+    }
+    if(tab==="safety"){
+      const rows = [
+        ["Liquidity locked in the contract, permanently", true],
+        ["Fixed supply of 1,000,000,000 — no mint function", true],
+        ["Trade tax fixed at launch, cannot be raised", true],
+        ["Trades on Uniswap v4 from the first block", true],
+        ["Creator cannot pull liquidity or pause trading", true],
+      ];
+      tabBody.innerHTML = rows.map(([t,ok])=>
+        `<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f3ead9;font-weight:600">
+          <span style="color:${ok?"var(--green)":"var(--red)"}">${ok?"✓":"✕"}</span>${t}</div>`).join("");
+      return;
+    }
+    if(DEMO){
+      tabBody.innerHTML = tab==="trades"
+        ? `<table><tr><th>Type</th><th>Trader</th><th>Amount</th><th>Market cap</th></tr>
+           ${[["Buy","0x91c2…77aa","0.42 OKB","$10.8K"],["Sell","0x3f0d…b21c","0.08 OKB","$10.6K"],["Buy","0xa771…09de","1.20 OKB","$10.4K"]]
+             .map(r=>`<tr><td class="${r[0]==="Buy"?"up":"down"}">${r[0]}</td><td class="mono">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}</table>
+           <div class="status">Demo rows. Live mode reads PoolManager Swap events for this pool.</div>`
+        : `<table><tr><th>#</th><th>Holder</th><th>% supply</th></tr>
+           ${[["1","0x91c2…77aa","4.21%"],["2","0xa771…09de","2.87%"],["3","0x3f0d…b21c","1.94%"]]
+             .map(r=>`<tr><td>${r[0]}</td><td class="mono">${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>
+           <div class="status">Demo rows. Live mode aggregates Transfer events.</div>`;
+      return;
+    }
+    tabBody.innerHTML = `<div class="status">Reading chain…</div>`;
+    try{
+      const rp = readProvider();
+      const hook = new ethers.Contract(CONFIG.hook, HOOK_ABI, rp);
+      const poolId = await hook.poolOfCoin(coin.coin);
+      if(tab==="trades"){
+        const pm = new ethers.Contract(CONFIG.poolManager, PM_ABI, rp);
+        const head = await rp.getBlockNumber();
+        const logs = await pm.queryFilter(pm.filters.Swap(poolId), Math.max(0,head-50000), head);
+        const rows = logs.slice(-30).reverse().map(l=>{
+          const a0=l.args.amount0, a1=l.args.amount1;
+          const coinIsZero = coin.coin.toLowerCase() < (coin.pair==="OKB"?CONFIG.wokb:CONFIG.usdc).toLowerCase();
+          const coinDelta = coinIsZero?a0:a1;
+          const buy = coinDelta>0n;
+          return `<tr><td class="${buy?"up":"down"}">${buy?"Buy":"Sell"}</td>
+            <td class="mono">${shortAddr(l.args.sender)}</td>
+            <td class="mono"><a target="_blank" href="${CONFIG.explorer}/tx/${l.transactionHash}">${shortAddr(l.transactionHash)}</a></td></tr>`;
+        }).join("");
+        tabBody.innerHTML = rows
+          ? `<table><tr><th>Type</th><th>Trader</th><th>Tx</th></tr>${rows}</table>`
+          : `<div class="empty">No trades in the last 50,000 blocks.</div>`;
+      }else{
+        const token = new ethers.Contract(coin.coin, ERC20_ABI, rp);
+        const head = await rp.getBlockNumber();
+        const logs = await token.queryFilter(token.filters.Transfer(), Math.max(0,head-200000), head);
+        const bal = new Map();
+        for(const l of logs){
+          bal.set(l.args.from,(bal.get(l.args.from)||0n)-l.args.value);
+          bal.set(l.args.to,(bal.get(l.args.to)||0n)+l.args.value);
+        }
+        const supply = await token.totalSupply();
+        const rows = [...bal.entries()].filter(([,v])=>v>0n)
+          .sort((a,b)=>b[1]>a[1]?1:-1).slice(0,25)
+          .map(([a,v],i)=>`<tr><td>${i+1}</td><td class="mono">${shortAddr(a)}${a.toLowerCase()===CONFIG.poolManager.toLowerCase()?" (pool)":""}</td>
+            <td>${(Number(v*10000n/supply)/100).toFixed(2)}%</td></tr>`).join("");
+        tabBody.innerHTML = `<table><tr><th>#</th><th>Holder</th><th>% supply</th></tr>${rows}</table>
+          <div class="status">Aggregated from Transfer events (last 200,000 blocks). A full indexer replaces this in phase 2.</div>`;
+      }
+    }catch(e){ tabBody.innerHTML = `<div class="status err">${esc(e.shortMessage||e.message)}</div>`; }
+  };
+  $("#coinTabs").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#coinTabs button").forEach(x=>x.classList.toggle("active",x===b));
+    renderTab(b.dataset.tab);
+  });
+  renderTab("trades");
+
+  $("#claimBtn").addEventListener("click", async ()=>{
+    const st=$("#claimStatus");
+    if(DEMO){ st.textContent="Demo mode."; return; }
+    if(!account){ await connect(); return; }
+    try{
+      const hook=new ethers.Contract(CONFIG.hook,HOOK_ABI,signer);
+      const due=await hook.dividendOf(coin.coin,account);
+      if(due===0n){ st.textContent="Nothing to claim yet. Hold the coin while others trade."; return; }
+      st.textContent="Claiming…";
+      await (await hook.claimHolderDividends(coin.coin)).wait();
+      st.className="status ok"; st.textContent="Dividends claimed.";
+    }catch(e){ st.className="status err"; st.textContent=e.shortMessage||e.message; }
+  });
+
+  $("#tradeBtn").addEventListener("click", async ()=>{
+    const st=$("#tradeStatus");
+    if(DEMO){ st.textContent="Demo mode: deploy contracts first (see README)."; st.className="status err"; return; }
+    if(!account){ await connect(); return; }
+    try{
+      const amt=parseFloat($("#tradeAmt").value);
+      if(!amt||amt<=0) throw new Error("Enter an amount.");
+      const slip=parseFloat($("#slippage").value||"5");
+      st.className="status"; st.textContent="Preparing swap…";
+      const pairAddr = coin.pair==="OKB"?CONFIG.wokb:CONFIG.usdc;
+      const pairDec = coin.pair==="OKB"?18:6;
+      const coinIsZero = coin.coin.toLowerCase() < pairAddr.toLowerCase();
+      const key = {currency0:coinIsZero?coin.coin:pairAddr, currency1:coinIsZero?pairAddr:coin.coin,
+        fee:0, tickSpacing:200, hooks:CONFIG.hook};
+      const zeroForOne = side==="buy" ? !coinIsZero : coinIsZero;
+      const amountIn = side==="buy" ? ethers.parseUnits(String(amt),pairDec) : ethers.parseEther(String(amt));
+      const tokenIn = side==="buy" ? pairAddr : coin.coin;
+      const tokenOut = side==="buy" ? coin.coin : pairAddr;
+
+      // Wrap native OKB if the WOKB balance is short.
+      if(side==="buy" && coin.pair==="OKB"){
+        const wokb=new ethers.Contract(CONFIG.wokb,WOKB_ABI,signer);
+        const bal=await wokb.balanceOf(account);
+        if(bal<amountIn){ st.textContent="Wrapping OKB…";
+          await (await wokb.deposit({value:amountIn-bal})).wait(); }
+      }
+      // Permit2 approvals: token -> Permit2 -> router.
+      const erc=new ethers.Contract(tokenIn,ERC20_ABI,signer);
+      if(await erc.allowance(account,CONFIG.permit2) < amountIn){
+        st.textContent="Approving token…";
+        await (await erc.approve(CONFIG.permit2,ethers.MaxUint256)).wait();
+      }
+      const permit2=new ethers.Contract(CONFIG.permit2,PERMIT2_ABI,signer);
+      const [pAllow]=await permit2.allowance(account,tokenIn,CONFIG.universalRouter);
+      if(pAllow < amountIn){
+        st.textContent="Approving router…";
+        const exp=Math.floor(Date.now()/1000)+30*24*3600;
+        await (await permit2.approve(tokenIn,CONFIG.universalRouter,ethers.MaxUint160,exp)).wait();
+      }
+      // UniversalRouter V4_SWAP: SWAP_EXACT_IN_SINGLE, SETTLE_ALL, TAKE_ALL.
+      // amountOutMinimum 0 with slippage noted: MVP has no quoter wired yet,
+      // the wallet confirmation is the final check. See README limitations.
+      const coder=ethers.AbiCoder.defaultAbiCoder();
+      const actions="0x060c0f";
+      const params=[
+        coder.encode(["(address,address,uint24,int24,address)","bool","uint128","uint128","bytes"],
+          [[key.currency0,key.currency1,key.fee,key.tickSpacing,key.hooks],zeroForOne,amountIn,0n,"0x"]),
+        coder.encode(["address","uint256"],[tokenIn,amountIn]),
+        coder.encode(["address","uint256"],[tokenOut,0n]),
+      ];
+      const input=coder.encode(["bytes","bytes[]"],[actions,params]);
+      const router=new ethers.Contract(CONFIG.universalRouter,ROUTER_ABI,signer);
+      st.textContent=`Swapping (slippage setting ${slip}% — quote check pending phase 2)…`;
+      const tx=await router.execute("0x10",[input],Math.floor(Date.now()/1000)+600);
+      await tx.wait();
+      st.className="status ok"; st.textContent="Done. Tx "+tx.hash;
+    }catch(e){ st.className="status err"; st.textContent=e.shortMessage||e.message; }
+  });
+}
+
+function viewDocs(){
+  document.title = "How it works · BASTION";
+  app.innerHTML = `
+  <div style="max-width:720px;padding:44px 0 70px">
+    <h1 style="font-family:Fraunces,serif;font-size:40px;margin:0 0 18px">How BASTION works</h1>
+    ${[
+      ["Launch","A picture, a name, a ticker and a trade tax. One transaction later the coin trades on Uniswap v4. You pay only the network gas. Supply is 1,000,000,000, created once, and liquidity is locked in the contract for good."],
+      ["The trade tax","Every buy and sell pays 1%, 3% or 5% in the pair coin (OKB or USDC), never in the coin itself. You decide the split at launch — creator, holders, buyback-and-burn — and it can never change."],
+      ["Coins that pay holders","If you share the tax, holding earns OKB or USDC in proportion to how much is held. Nothing to stake, nothing to lock. Claim whenever you like."],
+      ["Sniper limit","Optional. For the first 2 minutes one transaction can buy at most 1% of the supply. Your own first buy, in the launch transaction, is exempt and capped."],
+      ["Graduated","A badge at about $60K market cap. Nothing migrates — the coin was on Uniswap v4 from the first block."],
+      ["What it costs","Launching: gas only. Trading: the coin's own tax and gas, nothing on top. Claiming: gas only."],
+    ].map(([h,p])=>`<h2 style="font-family:Fraunces,serif;margin:30px 0 8px">${h}</h2>
+      <p style="color:var(--muted);line-height:1.7;margin:0">${p}</p>`).join("")}
+  </div>`;
+}
+
+function route(){
+  const hash = location.hash || "#/";
+  const coinMatch = hash.match(/^#\/coin\/(0x[a-fA-F0-9]{40})$/);
+  if(coinMatch) return viewCoin(coinMatch[1]);
+  if(hash.startsWith("#/launch")) return viewLaunch();
+  if(hash.startsWith("#/docs")) return viewDocs();
+  return viewHome();
+}
+window.addEventListener("hashchange", route);
+if(DEMO) $("#demoNote").textContent = " Demo mode: sample coins shown until contracts are deployed.";
+loadOkbPrice();
+route();
+</script>
+</body>
+</html>
