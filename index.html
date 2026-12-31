@@ -4,130 +4,331 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BASTION · Launch your coin on X Layer</title>
-<meta name="description" content="A picture, a name, a ticker and one signature. It trades on Uniswap v4 from the first block, and the tax you set pays you on every trade.">
+<meta name="description" content="A picture, a name, a ticker and one signature. Your coin trades on Uniswap v4 from the first block, and the tax you set pays you on every trade.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Red+Hat+Mono:wght@400;500;700&family=Red+Hat+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
 <style>
   :root{
-    --cream:#faf6ee; --paper:#fffdf8; --ink:#221a12; --muted:#7a6a58; --line:#eadfce;
-    --terra:#c2511f; --terra-dark:#9c3f15; --terra-soft:#fbe9dd;
-    --green:#1d7a4f; --green-soft:#e2f2e7; --red:#b3372a; --red-soft:#fbe7e3;
-    --gold:#b8862b; --radius:18px;
-    --shadow:0 1px 2px rgba(60,40,20,.05),0 10px 30px rgba(60,40,20,.07);
+    --paper:#fbf8f3; --plaster:#f4efe7; --plaster-2:#ebe3d6;
+    --ink:#12171b; --ink-2:#3a4348; --mute:#5d676d; --line:#e6e9eb;
+    --terra:#b9512a; --terra-hi:#a64520; --terra-bg:#fae9e1;
+    --sky:#2f6a88; --sky-bg:#e6f0f5; --gold:#8a5f12; --gold-bg:#faf0d8;
+    --up:#14774a; --up-bg:#e2f3ea; --down:#c0391f; --down-bg:#fbe8e3;
+    --night:#0a1016; --night-2:#121b23;
+    --pad:clamp(20px,3vw,56px);
+    --shadow:0 1px 2px rgba(18,23,27,.04),0 12px 32px rgba(18,23,27,.06);
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--cream);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Red Hat Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-size:15px}
   a{color:inherit;text-decoration:none}
   button{font-family:inherit;cursor:pointer}
-  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-  header{position:sticky;top:0;z-index:20;background:rgba(250,246,238,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .nav{display:flex;align-items:center;gap:22px;height:64px}
-  .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:17px}
-  .logo-mark{width:34px;height:34px;border-radius:9px;background:var(--ink);color:var(--cream);display:grid;place-items:center;font-family:Fraunces,serif;font-size:19px}
-  .nav-links{display:flex;gap:18px;font-weight:600;font-size:14px;color:var(--muted)}
-  .nav-links a:hover{color:var(--ink)}
-  .nav-right{margin-left:auto;display:flex;gap:10px;align-items:center}
-  .btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;transition:.15s}
-  .btn:hover{border-color:#d8c6a8;transform:translateY(-1px)}
-  .btn-dark{background:var(--ink);color:var(--cream);border-color:var(--ink)}
-  .btn-terra{background:var(--terra);border-color:var(--terra);color:#fff;box-shadow:0 8px 20px rgba(194,81,31,.28)}
-  .btn-terra:hover{background:var(--terra-dark)}
+  h1,h2,h3,.disp{font-family:Jost,sans-serif}
+  .mono{font-family:"Red Hat Mono",monospace}
+  .up{color:var(--up);font-weight:700}.down{color:var(--down);font-weight:700}
+  :focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+
+  /* ---------- header ---------- */
+  header{position:sticky;top:0;z-index:40;background:rgba(251,248,243,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:20px;height:68px;padding:0 var(--pad);max-width:1600px;margin:0 auto}
+  .logo{display:flex;align-items:center;gap:10px;font-family:Jost,sans-serif;font-weight:700;letter-spacing:.16em;font-size:18px;flex-shrink:0}
+  .logo-mark{width:36px;height:36px;border-radius:10px;background:var(--ink);display:grid;place-items:center}
+  .nav-links{display:flex;gap:4px;font-weight:600;font-size:14px;color:var(--ink-2)}
+  .nav-links a{padding:8px 11px;border-radius:10px;white-space:nowrap}
+  .nav-links a:hover{background:var(--plaster);color:var(--ink)}
+  .nav-links a.active{background:var(--plaster-2);color:var(--ink)}
+  .nav-sep{width:1px;height:26px;background:var(--line);flex-shrink:0}
+  .searchbox{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 12px;height:40px;min-width:190px;max-width:340px;flex:1}
+  .searchbox input{border:0;outline:0;background:transparent;font:inherit;font-size:13.5px;width:100%}
+  .searchbox kbd{font-family:"Red Hat Mono",monospace;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:var(--plaster)}
+  .lang{display:flex;background:var(--plaster);border-radius:10px;padding:3px;font-size:12.5px;font-weight:700;flex-shrink:0}
+  .lang button{border:0;background:transparent;padding:5px 10px;border-radius:8px;color:var(--mute)}
+  .lang button.active{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 18px;font-weight:700;font-size:14px;transition:.15s;white-space:nowrap}
+  .btn:hover{border-color:#cfd6da;transform:translateY(-1px)}
+  .btn-dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn-dark:hover{background:#232b31}
+  .btn-terra{background:var(--terra);border-color:var(--terra);color:#fff;box-shadow:0 8px 20px rgba(185,81,42,.26)}
+  .btn-terra:hover{background:var(--terra-hi)}
   .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
-  .hero{padding:64px 0 34px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
-  .hero h1{font-family:Fraunces,serif;font-size:clamp(38px,5.4vw,62px);line-height:1.04;margin:0 0 16px;font-weight:700}
-  .hero p{font-size:17px;line-height:1.6;color:var(--muted);max-width:52ch;margin:0 0 24px}
-  .hero-stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:30px}
-  .hero-stats div b{display:block;font-size:20px}
-  .hero-stats div span{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
-  .hero-card{background:linear-gradient(160deg,#f6e3cd,#f3d3ae);border:1px solid #e8cda6;border-radius:26px;padding:26px;box-shadow:var(--shadow);transform:rotate(1.2deg)}
-  .hero-card .coin-row{display:flex;gap:14px;align-items:center}
-  .avatar{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-family:Fraunces,serif;font-size:26px;color:#fff;flex-shrink:0}
-  .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;background:var(--terra-soft);color:var(--terra-dark)}
-  .badge.v4{background:var(--ink);color:var(--cream)}
-  .badge.demo{background:#efe6d4;color:var(--gold)}
-  .section-head{display:flex;align-items:center;gap:14px;margin:34px 0 16px;flex-wrap:wrap}
-  .section-head h2{font-family:Fraunces,serif;font-size:28px;margin:0}
-  .tabs{display:flex;gap:6px;background:#f1e8d8;padding:4px;border-radius:999px}
-  .tabs button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:700;font-size:13px;color:var(--muted)}
-  .tabs button.active{background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:16px;padding-bottom:60px}
-  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);transition:.16s;display:block}
-  .card:hover{transform:translateY(-3px);border-color:#dcc9a9}
-  .card .top{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-  .card .avatar{width:46px;height:46px;border-radius:13px;font-size:21px}
-  .card h3{margin:0;font-size:16px}
-  .card .ticker{color:var(--muted);font-weight:700;font-size:13px}
-  .card .nums{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
-  .card .nums b{color:var(--ink);display:block;font-size:15px}
-  .up{color:var(--green);font-weight:800}.down{color:var(--red);font-weight:800}
-  .empty{border:1.5px dashed #dcc9a9;border-radius:var(--radius);padding:44px;text-align:center;color:var(--muted);background:rgba(255,253,248,.6)}
-  .layout{display:grid;grid-template-columns:1fr 360px;gap:22px;padding:30px 0 70px;align-items:start}
-  .panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
-  .panel h2{font-family:Fraunces,serif;margin:0 0 6px;font-size:26px}
-  .panel .sub{color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:18px}
-  label.f{display:block;font-weight:700;font-size:13px;margin:16px 0 7px}
-  label.f span{color:var(--muted);font-weight:600}
-  input[type=text],input[type=number],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;font-family:inherit;background:#fff;outline:none}
-  input:focus,textarea:focus{border-color:var(--terra)}
-  .seg{display:flex;gap:8px}
-  .seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:15px}
-  .seg button.active{border-color:var(--terra);background:var(--terra-soft);color:var(--terra-dark)}
-  .seg small{display:block;font-weight:600;color:var(--muted);font-size:11px;margin-top:2px}
-  input[type=range]{width:100%;accent-color:var(--terra)}
-  .range-row{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
-  .switch{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;margin-top:16px}
-  .drop{border:1.5px dashed #dcc9a9;border-radius:14px;padding:20px;text-align:center;color:var(--muted);font-weight:600;cursor:pointer;background:#fff}
-  .drop img{max-width:110px;border-radius:14px;display:block;margin:0 auto}
-  .taxbar{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:10px 0 8px}
-  .taxbar div{height:100%}
-  .legend{display:flex;gap:16px;font-size:12.5px;font-weight:700;color:var(--muted);flex-wrap:wrap}
+
+  /* ---------- shell + rail ---------- */
+  .shell{max-width:1600px;margin:0 auto;padding:0 var(--pad)}
+  .with-rail{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;align-items:start}
+  .rail{position:sticky;top:92px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;margin-top:26px}
+  .rail-head{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line);font-family:Jost,sans-serif;font-weight:600;font-size:15px}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--up);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(20,119,74,.4)}70%{box-shadow:0 0 0 7px rgba(20,119,74,0)}100%{box-shadow:0 0 0 0 rgba(20,119,74,0)}}
+  .rail-list{max-height:calc(100vh - 190px);overflow:hidden}
+  .rail-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #f1f3f4;font-size:13px;animation:slidein .35s ease}
+  @keyframes slidein{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  .rail-item .avatar{width:30px;height:30px;border-radius:9px;font-size:13px}
+  .rail-item .tk{font-weight:800}
+  .rail-item .ago{color:var(--mute);font-size:11.5px}
+  .rail-item .amt{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+  .rail-item .amt small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+  .rail-foot{padding:10px 16px;font-size:11.5px;color:var(--mute);background:var(--plaster)}
+
+  .avatar{border-radius:12px;display:grid;place-items:center;font-family:Jost,sans-serif;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.03em;background:var(--terra-bg);color:var(--terra-hi)}
+  .badge.v4{background:var(--sky-bg);color:var(--sky)}
+  .badge.gold{background:var(--gold-bg);color:var(--gold)}
+  .badge.demo{background:var(--gold-bg);color:var(--gold)}
+  .badge.boost{background:var(--ink);color:#ffd9a8}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px}
+  .status{font-size:13px;font-weight:600;color:var(--mute);margin-top:12px;min-height:18px;line-height:1.5}
+  .status.err{color:var(--down)} .status.ok{color:var(--up)}
+  .empty{border:1.5px dashed var(--plaster-2);border-radius:16px;padding:44px;text-align:center;color:var(--mute);background:rgba(255,255,255,.6)}
+
+  /* ---------- landing ---------- */
+  .ticker{display:flex;gap:26px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);font-weight:600}
+  .ticker b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .ticker .dotsep{color:var(--plaster-2)}
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;padding:52px 0 30px}
+  .hero h1{font-size:clamp(42px,5.6vw,72px);line-height:1.02;margin:0 0 18px;font-weight:700;letter-spacing:-.01em}
+  .hero .lede{font-size:17.5px;line-height:1.62;color:var(--ink-2);max-width:54ch;margin:0 0 26px}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .hero-ctas .btn{padding:14px 26px;font-size:15px;border-radius:14px}
+  .sky-card{border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);position:relative;transition:background .6s}
+  .sky-card svg{display:block;width:100%;height:auto}
+  .sky-toggle{position:absolute;top:14px;right:14px;display:flex;background:rgba(255,255,255,.85);backdrop-filter:blur(6px);border-radius:999px;padding:3px;font-size:12.5px;font-weight:700;z-index:2}
+  .sky-toggle button{border:0;background:transparent;padding:6px 13px;border-radius:999px;color:var(--mute)}
+  .sky-toggle button.active{background:var(--ink);color:#fff}
+  .builtwith{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--mute);font-weight:700;font-size:14px}
+  .builtwith .bw-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  .builtwith span.name{color:var(--ink-2)}
+  .stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:30px 0 8px}
+  .stat-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+  .stat-card b{font-family:Jost,sans-serif;font-size:27px;display:block;line-height:1.1}
+  .stat-card span{color:var(--mute);font-size:13px;font-weight:600}
+  .section{padding:56px 0}
+  .section h2{font-size:clamp(30px,3.6vw,44px);margin:0 0 12px;font-weight:700;line-height:1.08}
+  .section .sub{color:var(--ink-2);font-size:16px;line-height:1.65;max-width:62ch;margin:0 0 28px}
+  .demo-grid{display:grid;grid-template-columns:1fr 420px;gap:40px;align-items:start}
+  .preview-card{background:linear-gradient(160deg,#fdf3e7,#fae9e1);border:1px solid #f0dcc8;border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+  .preview-card .coin-row{display:flex;gap:14px;align-items:center}
+  .taxbar{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:10px 0 8px;background:var(--plaster-2)}
+  .taxbar div{height:100%;transition:width .25s}
+  .legend{display:flex;gap:16px;font-size:12.5px;font-weight:700;color:var(--ink-2);flex-wrap:wrap}
   .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
-  .stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}
-  .stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
-  .stat span{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-  .stat b{display:block;font-size:19px;margin-top:3px}
+  .guard-grid{display:grid;grid-template-columns:1fr 460px;gap:40px;align-items:start}
+  .guard-card{background:var(--night);color:#e8eef2;border-radius:20px;padding:26px;box-shadow:var(--shadow)}
+  .guard-card h3{margin:0 0 4px;font-size:20px;color:#fff}
+  .guard-card .gsub{color:#93a5b1;font-size:13.5px;margin-bottom:20px}
+  .guard-row{display:flex;justify-content:space-between;font-size:13.5px;padding:10px 0;border-bottom:1px solid var(--night-2)}
+  .guard-row b{font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--terra)}
+  .guard-card input[type=range]{accent-color:#e07a4a}
+  .feature-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .feature{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+  .feature h3{margin:0 0 8px;font-size:19px}
+  .feature p{margin:0;color:var(--ink-2);line-height:1.62;font-size:14.5px}
+  .feature .fic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px;font-size:19px}
+
+  /* ---------- app home ---------- */
+  .featured{margin-top:26px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(120deg,var(--night) 0%,#1a2a36 58%,#274b5e 100%);color:#eef4f7;box-shadow:var(--shadow)}
+  .featured-in{display:flex;gap:22px;align-items:center;padding:28px;flex-wrap:wrap}
+  .featured .avatar{width:84px;height:84px;border-radius:20px;font-size:36px}
+  .featured h2{margin:0;font-size:32px;color:#fff}
+  .featured .fstats{display:flex;gap:30px;margin-left:auto;flex-wrap:wrap}
+  .featured .fstats div span{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#93a5b1;font-weight:700}
+  .featured .fstats div b{font-family:Jost,sans-serif;font-size:23px;color:#fff}
+  .controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:26px 0 14px}
+  .tabs{display:flex;gap:4px;background:var(--plaster);padding:4px;border-radius:12px}
+  .tabs button{border:0;background:transparent;padding:8px 15px;border-radius:9px;font-weight:700;font-size:13.5px;color:var(--mute);white-space:nowrap}
+  .tabs button.active{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  .cats{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 15px;font-weight:700;font-size:13px;color:var(--ink-2)}
+  .chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .switch{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;color:var(--ink-2);cursor:pointer}
+  .switch input{accent-color:var(--terra);width:17px;height:17px}
+  .table-wrap{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow-x:auto;margin-bottom:60px}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+  th{text-align:right;color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}
+  th:first-child{text-align:left}
+  th .arr{color:var(--terra)}
+  td{padding:13px 16px;border-bottom:1px solid #f1f3f4;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td:first-child{text-align:left}
+  tbody tr{cursor:pointer;transition:background .12s}
+  tbody tr:hover{background:var(--paper)}
+  .coin-cell{display:flex;align-items:center;gap:12px}
+  .coin-cell .avatar{width:40px;height:40px;font-size:17px}
+  .coin-cell b{display:block;font-size:14.5px}
+  .coin-cell small{color:var(--mute);font-weight:700}
+
+  /* ---------- coin page ---------- */
+  .coin-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start;margin-top:26px}
+  .coin-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .coin-head .avatar{width:64px;height:64px;border-radius:18px;font-size:28px}
+  .coin-head h1{margin:0;font-size:31px;line-height:1.1}
+  .coin-head .ticker{color:var(--mute);font-weight:700;font-size:16px}
+  .icon-btn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink-2);font-size:15px}
+  .icon-btn:hover{border-color:#cfd6da;color:var(--ink)}
+  .icon-btn.on{background:var(--gold-bg);color:var(--gold);border-color:#ecd9a8}
+  .addr-row{display:flex;align-items:center;gap:8px;margin-top:6px;color:var(--mute);font-size:13px}
+  .stat-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin:18px 0;overflow:hidden}
+  .stat{padding:16px 18px;border-right:1px solid #f1f3f4}
+  .stat:last-child{border-right:0}
+  .stat span{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+  .stat b{display:block;font-family:Jost,sans-serif;font-size:20px;margin-top:3px;font-variant-numeric:tabular-nums}
+  .stat small{font-size:12px;font-weight:700}
+  .chart-card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-bottom:22px}
+  .chart-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .tf{display:flex;gap:2px;background:var(--plaster);padding:3px;border-radius:10px}
+  .tf button{border:0;background:transparent;padding:5px 11px;border-radius:8px;font-weight:700;font-size:12.5px;color:var(--mute)}
+  .tf button.active{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  #chart{width:100%;height:340px;display:block}
+  .coin-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+  .coin-tabs button{border:0;background:transparent;padding:12px 15px;font-weight:700;font-size:14px;color:var(--mute);border-bottom:2.5px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  .coin-tabs button.active{color:var(--ink);border-bottom-color:var(--terra)}
+  .tab-body{padding:18px 2px 6px}
+  .tab-body table{min-width:620px}
+  .tab-body th{cursor:default}
+  .check-row{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid #f1f3f4;font-weight:600;align-items:flex-start}
+  .check-row .ck{width:22px;height:22px;border-radius:7px;background:var(--up-bg);color:var(--up);display:grid;place-items:center;font-size:13px;flex-shrink:0}
+  .check-row small{display:block;color:var(--mute);font-weight:500;margin-top:2px;line-height:1.5}
   .buy-sell{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-  .buy-sell button{padding:12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:15px}
-  .buy-sell button.active-buy{background:var(--green);border-color:var(--green);color:#fff}
-  .buy-sell button.active-sell{background:var(--red);border-color:var(--red);color:#fff}
+  .buy-sell button{padding:12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:15px;color:var(--mute)}
+  .buy-sell button.active-buy{background:var(--up);border-color:var(--up);color:#fff}
+  .buy-sell button.active-sell{background:var(--down);border-color:var(--down);color:#fff}
+  label.f{display:block;font-weight:700;font-size:13px;margin:16px 0 7px}
+  label.f span{color:var(--mute);font-weight:600}
+  input[type=text],input[type=number],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;font-family:inherit;background:#fff;outline:none;color:var(--ink)}
+  input:focus,textarea:focus,select:focus{border-color:var(--terra)}
   .presets{display:flex;gap:8px;margin:10px 0}
-  .presets button{flex:1;border:1px solid var(--line);background:var(--cream);border-radius:999px;padding:8px;font-weight:700;font-size:13px}
-  .progress{height:10px;background:#f1e8d8;border-radius:999px;overflow:hidden}
-  .progress div{height:100%;background:linear-gradient(90deg,var(--gold),var(--terra));border-radius:999px}
-  table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:10px 8px;border-bottom:1px solid var(--line)}
-  td{padding:10px 8px;border-bottom:1px solid #f3ead9;font-variant-numeric:tabular-nums}
-  .mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
-  .status{font-size:13px;font-weight:600;color:var(--muted);margin-top:12px;min-height:18px;line-height:1.5}
-  .status.err{color:var(--red)} .status.ok{color:var(--green)}
-  footer{border-top:1px solid var(--line);padding:28px 0 44px;color:var(--muted);font-size:13px}
+  .presets button{flex:1;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px;font-weight:700;font-size:13px}
+  .presets button:hover{border-color:var(--terra);color:var(--terra-hi)}
+  .progress{height:10px;background:var(--plaster-2);border-radius:999px;overflow:hidden}
+  .progress div{height:100%;background:linear-gradient(90deg,#d99a4e,var(--terra));border-radius:999px;transition:width .5s}
+  .side-stack{display:flex;flex-direction:column;gap:16px}
+  .side-stack .panel{padding:20px}
+  .side-stack h3{margin:0 0 4px;font-size:17px}
+
+  /* ---------- launch ---------- */
+  .launch-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:36px;align-items:start;padding:40px 0 70px}
+  .launch-grid h1{font-size:clamp(34px,4vw,50px);margin:0 0 8px;font-weight:700}
+  .launch-sub{color:var(--mute);font-size:15.5px;margin:0 0 26px;line-height:1.6}
+  .drop{border:1.5px dashed #d8c9ae;border-radius:16px;padding:26px;text-align:center;color:var(--mute);font-weight:600;cursor:pointer;background:#fff;transition:.15s}
+  .drop:hover{border-color:var(--terra);color:var(--terra-hi)}
+  .drop img{max-width:120px;border-radius:16px;display:block;margin:0 auto}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:15px;color:var(--ink-2)}
+  .seg button.active{border-color:var(--terra);background:var(--terra-bg);color:var(--terra-hi)}
+  .seg small{display:block;font-weight:600;color:var(--mute);font-size:11.5px;margin-top:2px}
+  details.settings{border:1px solid var(--line);border-radius:16px;background:#fff;margin-top:22px;overflow:hidden}
+  details.settings summary{padding:17px 20px;font-family:Jost,sans-serif;font-weight:600;font-size:16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  details.settings summary::-webkit-details-marker{display:none}
+  details.settings .settings-body{padding:2px 20px 22px;border-top:1px solid #f1f3f4}
+  .range-row{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-top:14px}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;font-weight:600;font-size:14px}
+  .toggle-row small{display:block;color:var(--mute);font-weight:500;margin-top:2px;line-height:1.5}
+  .toggle{position:relative;width:48px;height:27px;flex-shrink:0}
+  .toggle input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+  .toggle i{position:absolute;inset:0;background:var(--plaster-2);border-radius:999px;transition:.2s}
+  .toggle i::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:var(--shadow);transition:.2s}
+  .toggle input:checked + i{background:var(--terra)}
+  .toggle input:checked + i::after{left:24px}
+  .sticky-preview{position:sticky;top:92px}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--line);background:var(--plaster);margin-top:20px}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:34px;padding:46px 0 30px}
+  .foot-grid h4{font-family:Jost,sans-serif;margin:0 0 13px;font-size:15px}
+  .foot-grid a{display:block;color:var(--ink-2);font-size:14px;padding:4px 0;font-weight:500}
+  .foot-grid a:hover{color:var(--terra-hi)}
+  .foot-note{border-top:1px solid var(--plaster-2);padding:18px 0 34px;color:var(--mute);font-size:12.5px;line-height:1.65}
   .hidden{display:none!important}
-  @media(max-width:900px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.nav-links{display:none}}
+
+  @media(max-width:1180px){
+    .nav-links .opt{display:none}
+    .searchbox{min-width:140px}
+  }
+  @media(max-width:1020px){
+    .with-rail{grid-template-columns:1fr}
+    .rail{position:static;margin-bottom:40px}
+    .rail-list{max-height:340px}
+    .coin-grid{grid-template-columns:1fr}
+    .hero,.demo-grid,.guard-grid,.launch-grid{grid-template-columns:1fr}
+    .stat-row{grid-template-columns:repeat(2,1fr)}
+    .stat-strip{grid-template-columns:repeat(2,1fr)}
+    .stat{border-bottom:1px solid #f1f3f4}
+    .feature-cols{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:1fr 1fr}
+    .nav-links{display:none}
+    .lang{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <div class="wrap nav">
-    <a class="logo" href="#/"><span class="logo-mark">B</span>BASTION</a>
-    <nav class="nav-links">
-      <a href="#/">Coins</a><a href="#/launch">Launch</a><a href="#/docs">How it works</a>
+  <div class="nav">
+    <a class="logo" href="#/">
+      <span class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 21V9l2-2V4h3v2h4V4h3v3l2 2v12h-5v-6a2 2 0 1 0-4 0v6H5Z" fill="#fbf8f3"/></svg></span>
+      BASTION
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#/app" data-nav="coins">Coins</a>
+      <a href="#/app" data-nav="ranks" class="opt">Ranks</a>
+      <a href="#/app" data-nav="activity" class="opt">Activity</a>
+      <span class="nav-sep"></span>
+      <a href="#/app" data-nav="portfolio" class="opt">Portfolio</a>
+      <a href="#/app" data-nav="mycoins" class="opt">My coins</a>
+      <a href="#/app" data-nav="holderpay" class="opt">Holder pay</a>
+      <a href="#/docs" data-nav="guard">Guard</a>
+      <a href="#/docs" data-nav="docs">Docs</a>
     </nav>
-    <div class="nav-right">
-      <span id="okbPrice" class="badge" title="OKB price">OKB —</span>
-      <button id="connectBtn" class="btn btn-dark">Connect</button>
-      <a href="#/launch" class="btn btn-terra">+ Launch</a>
+    <div class="searchbox">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5d676d" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="globalSearch" type="text" placeholder="Search a coin, a ticker or paste an address" autocomplete="off">
+      <kbd>/</kbd>
     </div>
+    <div class="lang" id="langToggle"><button class="active">EN</button><button>中文</button></div>
+    <button id="connectBtn" class="btn btn-dark">Connect</button>
+    <a href="#/launch" class="btn btn-terra">+ Launch</a>
   </div>
 </header>
 
-<main class="wrap" id="app"></main>
+<div class="shell">
+  <div id="layout">
+    <main id="app"></main>
+    <aside class="rail hidden" id="rail">
+      <div class="rail-head"><span class="live-dot"></span> Live trades
+        <span class="badge demo" id="railDemo" style="margin-left:auto">DEMO FEED</span></div>
+      <div class="rail-list" id="railList"></div>
+      <div class="rail-foot">Every buy and sell across BASTION, as it lands on X Layer.</div>
+    </aside>
+  </div>
+</div>
 
 <footer>
-  <div class="wrap">
-    BASTION · X Layer (196) · Uniswap v4 · Liquidity locked in the contract for good.
-    Coins are volatile and can go to zero. Nothing here is financial advice.
-    <span id="demoNote"></span>
+  <div class="shell">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="#/" style="margin-bottom:12px">
+          <span class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 21V9l2-2V4h3v2h4V4h3v3l2 2v12h-5v-6a2 2 0 1 0-4 0v6H5Z" fill="#fbf8f3"/></svg></span>
+          BASTION</a>
+        <p style="color:var(--mute);font-size:13.5px;line-height:1.65;margin:0;max-width:34ch">
+          Coins that trade on Uniswap v4 from the first block, and pay their people on every trade.</p>
+      </div>
+      <div><h4>Product</h4>
+        <a href="#/launch">Launch a coin</a><a href="#/app">Coins</a>
+        <a href="#/docs">Guard</a><a href="#/app">Creators</a></div>
+      <div><h4>Learn</h4>
+        <a href="#/docs">Docs</a><a href="#/docs">How the tax works</a>
+        <a href="#/docs">Terms</a><a href="#/docs">X</a></div>
+      <div><h4>Works with</h4>
+        <a href="#/docs">OKX Wallet</a><a href="#/docs">Rabby</a><a href="#/docs">MetaMask</a>
+        <a href="#/docs">WalletConnect</a><a href="#/docs">OKLink</a><a href="#/docs">GeckoTerminal</a></div>
+    </div>
+    <div class="foot-note">
+      © 2026 BASTION · X Layer (196) · Uniswap v4. Liquidity is locked in the contract for good.
+      Coins are volatile and can go to zero — most do. Nothing here is financial advice.
+      <span id="demoNote"></span>
+    </div>
   </div>
 </footer>
 
@@ -184,18 +385,28 @@ const app = $("#app");
 let provider, signer, account, okbUsd = 90;
 
 const DEMO_COINS = [
-  {coin:"0x8fB82cB67f486fDc8b8D5dD4E3fB42bB3d88449a",name:"Bastion Obelisk",symbol:"BAST",pair:"OKB",tax:3,mcap:10800,chg:233,vol:14600,holders:43,age:"13h",creatorBps:8500,holderBps:1000,burnBps:500,color:"#c2511f"},
-  {coin:"0x1111111111111111111111111111111111111111",name:"Stone Cat",symbol:"SCAT",pair:"OKB",tax:1,mcap:42100,chg:48,vol:9800,holders:128,age:"2d",creatorBps:9000,holderBps:1000,burnBps:0,color:"#1d7a4f"},
-  {coin:"0x2222222222222222222222222222222222222222",name:"Rampart Frog",symbol:"FROG",pair:"USDC",tax:5,mcap:6300,chg:-12,vol:2100,holders:31,age:"5h",creatorBps:7000,holderBps:2000,burnBps:1000,color:"#33658a"},
-  {coin:"0x3333333333333333333333333333333333333333",name:"Golden Gatehouse",symbol:"GATE",pair:"OKB",tax:3,mcap:88400,chg:12,vol:22100,holders:342,age:"6d",creatorBps:8000,holderBps:1500,burnBps:500,color:"#b8862b"},
-  {coin:"0x4444444444444444444444444444444444444444",name:"Moat Water",symbol:"MOAT",pair:"OKB",tax:1,mcap:2900,chg:5,vol:640,holders:12,age:"40m",creatorBps:10000,holderBps:0,burnBps:0,color:"#5b5ea6"},
-  {coin:"0x5555555555555555555555555555555555555555",name:"Watchtower AI",symbol:"WATCH",pair:"USDC",tax:3,mcap:15700,chg:67,vol:5300,holders:89,age:"1d",creatorBps:7500,holderBps:2000,burnBps:500,color:"#8a3324"},
+  {coin:"0x8fB82cB67f486fDc8b8D5dD4E3fB42bB3d88449a",name:"Bastion Obelisk",symbol:"BAST",pair:"OKB",tax:3,mcap:10800,chg:233,vol:14600,holders:43,age:"13h",cat:"Meme",trades:194,taxPaid:434,creatorBps:8500,holderBps:1000,burnBps:500,color:"#b9512a",boost:true,desc:"The first stone on the wall. A monument coin for the launchpad itself — every trade pays the people holding the gate."},
+  {coin:"0x1111111111111111111111111111111111111111",name:"Stone Cat",symbol:"SCAT",pair:"OKB",tax:1,mcap:42100,chg:48,vol:9800,holders:128,age:"2d",cat:"Meme",trades:862,taxPaid:1180,creatorBps:9000,holderBps:1000,burnBps:0,color:"#14774a",desc:"A cat carved out of the rampart. It does not move. It does not need to."},
+  {coin:"0x2222222222222222222222222222222222222222",name:"Rampart Frog",symbol:"FROG",pair:"USDC",tax:5,mcap:6300,chg:-12,vol:2100,holders:31,age:"5h",cat:"Meme",trades:97,taxPaid:212,creatorBps:7000,holderBps:2000,burnBps:1000,color:"#2f6a88",desc:"Lives in the moat, croaks at snipers, shares its tax with everyone in the pond."},
+  {coin:"0x3333333333333333333333333333333333333333",name:"Golden Gatehouse",symbol:"GATE",pair:"OKB",tax:3,mcap:88400,chg:12,vol:22100,holders:342,age:"6d",cat:"DeFi",trades:3104,taxPaid:5940,creatorBps:8000,holderBps:1500,burnBps:500,color:"#8a5f12",boost:true,desc:"The gatehouse takes a toll on every cart that passes. Holders split the toll."},
+  {coin:"0x4444444444444444444444444444444444444444",name:"Moat Water",symbol:"MOAT",pair:"OKB",tax:1,mcap:2900,chg:5,vol:640,holders:12,age:"40m",cat:"Other",trades:18,taxPaid:9,creatorBps:10000,holderBps:0,burnBps:0,color:"#5b5ea6",desc:"Still water, deep pockets. The quietest coin on the wall."},
+  {coin:"0x5555555555555555555555555555555555555555",name:"Watchtower AI",symbol:"WATCH",pair:"USDC",tax:3,mcap:15700,chg:67,vol:5300,holders:89,age:"1d",cat:"AI",trades:411,taxPaid:690,creatorBps:7500,holderBps:2000,burnBps:500,color:"#8a3324",desc:"An eye on the horizon that never blinks. It watches the chain so you don't have to."},
+  {coin:"0x6666666666666666666666666666666666666666",name:"Keep Protocol",symbol:"KEEP",pair:"OKB",tax:3,mcap:61200,chg:21,vol:12400,holders:205,age:"3d",cat:"DeFi",trades:1502,taxPaid:2875,creatorBps:8000,holderBps:2000,burnBps:0,color:"#3a4348",desc:"The keep holds. Dividends for everyone inside the walls."},
+  {coin:"0x7777777777777777777777777777777777777777",name:"Sentry Bot",symbol:"SENTRY",pair:"OKB",tax:1,mcap:8400,chg:-4,vol:1750,holders:54,age:"9h",cat:"AI",trades:143,taxPaid:88,creatorBps:8500,holderBps:1000,burnBps:500,color:"#2f6a88",desc:"Patrols the parapet, reports every wallet that climbs over."},
 ];
 
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function esc(s){return String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function fmtUsd(n){if(n>=1e6)return "$"+(n/1e6).toFixed(2)+"M";if(n>=1e3)return "$"+(n/1e3).toFixed(1)+"K";return "$"+Number(n).toFixed(0)}
+function fmtPrice(p){ // subscript zeros like $0.0₄1079
+  if(p>=0.01) return "$"+p.toFixed(4);
+  const s=p.toFixed(12), m=s.match(/^0\.(0+)(\d{4})/);
+  if(!m) return "$"+p.toPrecision(3);
+  const sub="₀₁₂₃₄₅₆₇₈₉", zeros=m[1].length;
+  return "$0.0"+String(zeros-1).split("").map(d=>sub[+d]).join("")+m[2];
+}
 function shortAddr(a){return a?a.slice(0,6)+"…"+a.slice(-4):""}
 function colorFor(sym){let h=0;for(const c of sym)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 45% 42%)`}
+function avatarHtml(c,size){return `<div class="avatar" style="background:${c.color||colorFor(c.symbol)};${size?`width:${size}px;height:${size}px;font-size:${Math.round(size*.42)}px`:""}">${esc((c.symbol||"?")[0])}</div>`}
 
 async function loadOkbPrice(){
   try{
@@ -203,8 +414,23 @@ async function loadOkbPrice(){
     const j = await r.json();
     if(j.okb?.usd) okbUsd = j.okb.usd;
   }catch(e){/* keep fallback */}
-  $("#okbPrice").textContent = "OKB $" + okbUsd.toFixed(2);
+  document.querySelectorAll(".okb-price").forEach(el=>el.textContent="$"+okbUsd.toFixed(2));
 }
+
+/* live chain ticker (block + gas straight from the X Layer RPC) */
+async function rpcCall(method){
+  const r = await fetch(CONFIG.rpc,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({jsonrpc:"2.0",id:1,method,params:[]})});
+  const j = await r.json(); return j.result;
+}
+async function updateTicker(){
+  try{
+    const [blk,gas] = await Promise.all([rpcCall("eth_blockNumber"),rpcCall("eth_gasPrice")]);
+    document.querySelectorAll(".tick-block").forEach(el=>el.textContent=Number(BigInt(blk)).toLocaleString("en-US"));
+    document.querySelectorAll(".tick-gas").forEach(el=>el.textContent=(Number(BigInt(gas))/1e9).toFixed(3)+" gwei");
+  }catch(e){/* RPC unreachable: leave placeholders */}
+}
+setInterval(updateTicker,6000);
 
 async function connect(){
   if(!window.ethereum){ alert("No wallet found. Install OKX Wallet, Rabby or MetaMask."); return; }
@@ -227,95 +453,362 @@ async function connect(){
   route();
 }
 $("#connectBtn").addEventListener("click", connect);
+$("#langToggle").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  document.querySelectorAll("#langToggle button").forEach(x=>x.classList.toggle("active",x===b));
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+    e.preventDefault(); $("#globalSearch").focus();
+  }
+});
+$("#globalSearch").addEventListener("keydown",e=>{
+  if(e.key!=="Enter") return;
+  const q=e.target.value.trim();
+  if(/^0x[a-fA-F0-9]{40}$/.test(q)){ location.hash="#/coin/"+q; return; }
+  const hit=DEMO_COINS.find(c=>c.symbol.toLowerCase()===q.toLowerCase()||c.name.toLowerCase().includes(q.toLowerCase()));
+  if(hit) location.hash="#/coin/"+hit.coin; else location.hash="#/app";
+});
 
 function readProvider(){ return new ethers.JsonRpcProvider(CONFIG.rpc); }
 
-/* ---------------- views ---------------- */
-function viewHome(){
+/* ---------- live trades rail (demo-simulated until the indexer ships) ---------- */
+let railTimer=null;
+function railItem(c,buy,amt,ago){
+  return `<div class="rail-item">${avatarHtml(c,30)}
+    <div><span class="tk">$${esc(c.symbol)}</span> <span class="ago">${ago}</span></div>
+    <div class="amt"><b class="${buy?"up":"down"}">${buy?"+":"−"}${amt} ${c.pair}</b>
+    <small class="${buy?"up":"down"}">${buy?"Buy":"Sell"}</small></div></div>`;
+}
+function startRail(){
+  const list=$("#railList"); if(!list) return;
+  $("#railDemo").style.display = DEMO ? "" : "none";
+  const seed=[["BAST",1,"0.42","12s"],["GATE",1,"1.20","31s"],["SCAT",0,"0.08","48s"],
+    ["WATCH",1,"240","1m"],["BAST",1,"0.65","1m"],["FROG",0,"95","2m"],
+    ["KEEP",1,"0.90","2m"],["MOAT",1,"0.15","3m"],["GATE",0,"0.35","3m"],["SENTRY",1,"0.22","4m"]];
+  list.innerHTML = seed.map(([sym,buy,amt,ago])=>{
+    const c=DEMO_COINS.find(x=>x.symbol===sym); return railItem(c,buy,amt,ago);
+  }).join("");
+  clearInterval(railTimer);
+  railTimer=setInterval(()=>{
+    if(document.hidden || $("#rail").classList.contains("hidden")) return;
+    const c=DEMO_COINS[Math.floor(Math.random()*DEMO_COINS.length)];
+    const buy=Math.random()>0.38;
+    const amt=c.pair==="OKB"?(Math.random()*1.8+0.03).toFixed(2):String(Math.round(Math.random()*420+8));
+    list.insertAdjacentHTML("afterbegin",railItem(c,buy,amt,"now"));
+    while(list.children.length>24) list.lastChild.remove();
+  },3400);
+}
+function setRail(show){
+  $("#rail").classList.toggle("hidden",!show);
+  $("#layout").className = show ? "with-rail" : "";
+  if(show) startRail(); else clearInterval(railTimer);
+}
+
+/* ---------------- landing ---------------- */
+const SKIES = {
+  day:  {bg:["#bcd9ea","#e9f2f0","#f7ecd9"], sun:"#f6c453", sunY:86,  hill:"#9db98a", hill2:"#7ba06b", stone:"#cbb99b", stone2:"#b39a72", roof:"#b9512a", win:"#5d4a2f"},
+  dusk: {bg:["#5b6fa8","#c97b5a","#f2c48d"], sun:"#ff9d5c", sunY:196, hill:"#5d6b57", hill2:"#46543f", stone:"#a98a68", stone2:"#8a6f4e", roof:"#8f3d1e", win:"#ffd98a"},
+  night:{bg:["#0a1016","#14222e","#1d2f3a"], sun:"#e8eef2", sunY:70,  hill:"#1c2b26", hill2:"#14201b", stone:"#5d5546", stone2:"#453d31", roof:"#6e2f18", win:"#ffd98a"},
+};
+function towerSvg(s){
+  return `<svg viewBox="0 0 640 520" role="img" aria-label="A stone watchtower on a hill">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="${s.bg[0]}"/><stop offset=".62" stop-color="${s.bg[1]}"/><stop offset="1" stop-color="${s.bg[2]}"/>
+  </linearGradient></defs>
+  <rect width="640" height="520" fill="url(#sky)"/>
+  <circle cx="508" cy="${s.sunY}" r="40" fill="${s.sun}" opacity=".95"/>
+  <circle cx="508" cy="${s.sunY}" r="62" fill="${s.sun}" opacity=".18"/>
+  <ellipse cx="150" cy="96" rx="74" ry="17" fill="#ffffff" opacity=".5"/>
+  <ellipse cx="205" cy="84" rx="48" ry="13" fill="#ffffff" opacity=".45"/>
+  <ellipse cx="420" cy="140" rx="58" ry="13" fill="#ffffff" opacity=".35"/>
+  <path d="M0 392 Q160 330 330 376 T640 360 V520 H0Z" fill="${s.hill}"/>
+  <path d="M0 448 Q200 398 400 434 T640 424 V520 H0Z" fill="${s.hill2}"/>
+  <g>
+    <path d="M268 452 L282 208 h76 l14 244Z" fill="${s.stone}"/>
+    <path d="M320 452 L330 208 h28 l14 244Z" fill="${s.stone2}" opacity=".55"/>
+    ${[248,292,336,380,420].map(y=>`<path d="M${276-(y-208)/14} ${y} h${88+(y-208)/7}" stroke="${s.stone2}" stroke-width="3" opacity=".6"/>`).join("")}
+    <rect x="262" y="182" width="116" height="30" rx="5" fill="${s.stone2}"/>
+    ${[266,292,318,344].map(x=>`<rect x="${x}" y="158" width="18" height="28" rx="3" fill="${s.stone2}"/>`).join("")}
+    <path d="M320 66 L392 162 H248Z" fill="${s.roof}"/>
+    <rect x="317" y="34" width="5" height="40" fill="${s.stone2}"/>
+    <path d="M322 36 h40 l-9 10 9 10 h-40Z" fill="#b9512a"/>
+    <rect x="306" y="238" width="28" height="42" rx="14" fill="${s.win}"/>
+    <rect x="306" y="322" width="28" height="42" rx="14" fill="${s.win}" opacity=".85"/>
+    <path d="M300 452 v-44 a20 20 0 0 1 40 0 v44Z" fill="#3a2c1c"/>
+    <circle cx="332" cy="432" r="3.4" fill="#d9b36c"/>
+  </g>
+  ${[[120,452],[168,470],[478,458],[528,478],[88,486],[566,442]].map(([x,y])=>`
+    <path d="M${x} ${y} l13-34 13 34Z" fill="${s.hill2}"/>
+    <rect x="${x+10}" y="${y}" width="6" height="12" fill="#5d4a2f"/>`).join("")}
+  <path d="M300 520 Q316 486 320 456 Q326 488 348 520Z" fill="#e5d6b8" opacity=".8"/>
+  </svg>`;
+}
+
+function viewLanding(){
   document.title = "BASTION · Launch your coin on X Layer";
+  setRail(false);
   app.innerHTML = `
+  <div class="ticker">
+    <span>X Layer block <b class="tick-block">…</b></span><span class="dotsep">·</span>
+    <span>Gas <b class="tick-gas">…</b></span><span class="dotsep">·</span>
+    <span>OKB <b class="okb-price">$${okbUsd.toFixed(2)}</b></span><span class="dotsep">·</span>
+    <span>Coins live <b>${DEMO?DEMO_COINS.length+" (demo)":"—"}</b></span>
+    ${DEMO?'<span class="badge demo">DEMO MODE — contracts not deployed yet</span>':""}
+  </div>
+
   <section class="hero">
     <div>
-      <span class="badge">X Layer · Uniswap v4</span>
-      <h1>Launch your coin.<br>Keep the tax.</h1>
-      <p>A picture, a name, a ticker and one signature. Your coin trades on Uniswap v4
-      from the first block — no bonding curve, no graduation queue — and the trade tax
-      you set pays you, your holders, or burns supply on every single trade.</p>
-      <a class="btn btn-terra" href="#/launch">Launch a coin</a>
-      <a class="btn" href="#/docs">How it works</a>
-      <div class="hero-stats">
-        <div><b>0 OKB</b><span>launch fee</span></div>
-        <div><b>1</b><span>transaction</span></div>
-        <div><b>1,000,000,000</b><span>fixed supply</span></div>
-        <div><b>1 · 3 · 5%</b><span>trade tax</span></div>
-        <div><b>2 min</b><span>sniper limit</span></div>
+      <h1>Launch your coin<br>on X Layer.</h1>
+      <p class="lede">A picture, a name, a ticker and one signature. Your coin trades on
+      Uniswap v4 from the first block — no bonding curve, no graduation queue — and the
+      trade tax you set pays you on every single trade.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-terra" href="#/launch">Launch a coin</a>
+        <a class="btn" href="#/app">Browse coins</a>
       </div>
+      <p style="color:var(--mute);font-size:13.5px;margin-top:18px;font-weight:600">
+        No launch fee. You pay only the network gas.</p>
     </div>
-    <div class="hero-card">
-      <div class="coin-row">
-        <div class="avatar" style="background:var(--terra)">B</div>
-        <div>
-          <b style="font-size:18px">Your coin here</b><br>
-          <span style="color:var(--muted);font-weight:700">$TICKER · paired with OKB</span>
-        </div>
-        <span class="badge v4" style="margin-left:auto">v4</span>
+    <div class="sky-card">
+      <div class="sky-toggle" id="skyToggle">
+        <button data-sky="day" class="active">Day</button>
+        <button data-sky="dusk">Dusk</button>
+        <button data-sky="night">Night</button>
       </div>
-      <div style="margin-top:20px;font-weight:700;font-size:13px">Who the 3% tax pays</div>
-      <div class="taxbar">
-        <div style="width:85%;background:var(--terra)"></div>
-        <div style="width:10%;background:var(--green)"></div>
-        <div style="width:5%;background:var(--ink)"></div>
-      </div>
-      <div class="legend">
-        <span><i class="dot" style="background:var(--terra)"></i>You 85%</span>
-        <span><i class="dot" style="background:var(--green)"></i>Holders 10%</span>
-        <span><i class="dot" style="background:var(--ink)"></i>Burn 5%</span>
-      </div>
-      <p style="color:var(--muted);font-size:13.5px;line-height:1.55;margin:16px 0 0">
-      Liquidity is locked in the contract for good. Nobody can pull it — not you, not us.</p>
+      <div id="skyArt">${towerSvg(SKIES.day)}</div>
     </div>
   </section>
-  <div class="section-head">
-    <h2>Coins</h2>
+
+  <div class="builtwith">
+    <span class="bw-label">Built with</span>
+    ${["X Layer","Uniswap v4","OKB","USDC","OKX Wallet","Rabby","MetaMask"]
+      .map(n=>`<span class="name">${n}</span>`).join('<span class="dotsep">·</span>')}
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card"><b>0 OKB</b><span>launch fee — gas only</span></div>
+    <div class="stat-card"><b>1</b><span>transaction to go live</span></div>
+    <div class="stat-card"><b>1,000,000,000</b><span>fixed supply, no mint</span></div>
+    <div class="stat-card"><b>1 · 3 · 5%</b><span>trade tax, you set it</span></div>
+    <div class="stat-card"><b>2 min</b><span>sniper limit at launch</span></div>
+  </div>
+
+  <section class="section">
+    <h2>Try it. Name your coin.</h2>
+    <p class="sub">This is the whole launch form, more or less. Type a name and watch the
+    coin card build itself — when you launch for real, one signature puts it on Uniswap v4.</p>
+    <div class="demo-grid">
+      <div class="panel">
+        <label class="f" style="margin-top:0">Coin name</label>
+        <input type="text" id="demoName" placeholder="e.g. Rampart Frog" maxlength="40">
+        <label class="f">Ticker</label>
+        <input type="text" id="demoTicker" placeholder="FROG" maxlength="10" style="text-transform:uppercase">
+        <label class="f">Trade tax <span>— paid on every buy and sell, forever</span></label>
+        <div class="seg" id="demoTax">
+          <button data-tax="1">1%<small>$10 per $1,000 traded</small></button>
+          <button data-tax="3" class="active">3%<small>$30 per $1,000 traded</small></button>
+          <button data-tax="5">5%<small>$50 per $1,000 traded</small></button>
+        </div>
+        <a class="btn btn-terra" href="#/launch" style="width:100%;margin-top:22px;padding:15px;font-size:15px">Launch this coin</a>
+        <div class="status">Demo only — nothing is deployed from this box.</div>
+      </div>
+      <div class="preview-card">
+        <div class="coin-row">
+          <div class="avatar" id="demoAvatar" style="background:var(--terra);width:60px;height:60px;border-radius:17px;font-size:26px">?</div>
+          <div>
+            <b id="demoPvName" style="font-size:19px;font-family:Jost,sans-serif">Your coin</b><br>
+            <span id="demoPvTicker" style="color:var(--mute);font-weight:700">$TICKER · paired with OKB</span>
+          </div>
+          <span class="badge v4" style="margin-left:auto">v4</span>
+        </div>
+        <div style="margin-top:22px;font-weight:700;font-size:13.5px" id="demoTaxTitle">Who the 3% tax pays</div>
+        <div class="taxbar">
+          <div style="width:85%;background:var(--terra)"></div>
+          <div style="width:10%;background:var(--up)"></div>
+          <div style="width:5%;background:var(--ink)"></div>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--terra)"></i>You 85%</span>
+          <span><i class="dot" style="background:var(--up)"></i>Holders 10%</span>
+          <span><i class="dot" style="background:var(--ink)"></i>Burn 5%</span>
+        </div>
+        <p style="color:var(--ink-2);font-size:13.5px;line-height:1.6;margin:16px 0 0">
+        Liquidity is locked in the contract for good. Nobody can pull it — not you, not us.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:6px">
+    <h2>Guard watches the wall.</h2>
+    <p class="sub">Set a take-profit, a stop-loss or a buy-the-dip order and sign once.
+    Your coins stay in your wallet — Guard only acts when your price hits, and takes
+    0.5% only when an order fills.</p>
+    <div class="guard-grid">
+      <div class="feature-cols" style="grid-template-columns:1fr;gap:14px">
+        <div class="feature"><h3>Take profit</h3><p>Sell a slice automatically when the coin reaches your target. No staring at charts at 3am.</p></div>
+        <div class="feature"><h3>Stop loss</h3><p>Cap the damage if the wall cracks. Your exit is decided while you're calm, not while you're panicking.</p></div>
+        <div class="feature"><h3>Buy the dip</h3><p>Resting bids that fire when price falls to your level. The dip buys itself.</p></div>
+      </div>
+      <div class="guard-card">
+        <h3>Try a trigger</h3>
+        <div class="gsub">Drag the slider. This is what Guard would do with 1,000,000 $BAST.</div>
+        <label class="f" style="color:#c7d3db;margin-top:0">Trigger price move <span id="guardMove" style="color:#fff">+100%</span></label>
+        <input type="range" id="guardRange" min="-80" max="400" step="5" value="100">
+        <div style="margin-top:14px">
+          <div class="guard-row"><span>Order type</span><b id="guardType">Take profit</b></div>
+          <div class="guard-row"><span>Position value then</span><b id="guardValue">$2,160</b></div>
+          <div class="guard-row"><span>Guard fee on fill (0.5%)</span><b id="guardFee">$10.80</b></div>
+          <div class="guard-row" style="border-bottom:0"><span>Funds until it fills</span><b>Your wallet</b></div>
+        </div>
+        <a class="btn btn-terra" href="#/docs" style="width:100%;margin-top:18px;padding:13px">How Guard works</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:6px">
+    <div class="feature-cols">
+      <div class="feature"><div class="fic" style="background:var(--terra-bg)">🏰</div>
+        <h3>Live from block one</h3><p>No bonding curve and no migration. The pool exists on Uniswap v4 the moment you launch, so any tool that reads v4 can trade your coin.</p></div>
+      <div class="feature"><div class="fic" style="background:var(--up-bg)">🪙</div>
+        <h3>Holders get paid</h3><p>Share part of the tax and holding earns OKB or USDC in proportion to the bag. Nothing to stake, nothing to lock.</p></div>
+      <div class="feature"><div class="fic" style="background:var(--sky-bg)">🛡️</div>
+        <h3>Locked for good</h3><p>Liquidity sits in the contract with no removal path. Supply is fixed at one billion and the tax can never be raised.</p></div>
+    </div>
+    <div style="text-align:center;padding:52px 0 16px">
+      <h2 style="margin-bottom:14px">Raise your banner.</h2>
+      <a class="btn btn-terra" href="#/launch" style="padding:15px 34px;font-size:16px;border-radius:14px">Launch a coin</a>
+      <a class="btn" href="#/docs" style="padding:15px 26px;font-size:15px;border-radius:14px;margin-left:8px">Read the docs</a>
+    </div>
+  </section>`;
+
+  updateTicker(); loadOkbPrice();
+  $("#skyToggle").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#skyToggle button").forEach(x=>x.classList.toggle("active",x===b));
+    $("#skyArt").innerHTML = towerSvg(SKIES[b.dataset.sky]);
+  });
+  const demoUpd=()=>{
+    const name=$("#demoName").value.trim()||"Your coin";
+    const sym=($("#demoTicker").value.trim()||"TICKER").toUpperCase();
+    $("#demoPvName").textContent=name;
+    $("#demoPvTicker").textContent="$"+sym+" · paired with OKB";
+    const av=$("#demoAvatar"); av.textContent=sym[0]||"?"; av.style.background=colorFor(sym);
+  };
+  $("#demoName").addEventListener("input",demoUpd);
+  $("#demoTicker").addEventListener("input",demoUpd);
+  $("#demoTax").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#demoTax button").forEach(x=>x.classList.toggle("active",x===b));
+    $("#demoTaxTitle").textContent=`Who the ${b.dataset.tax}% tax pays`;
+  });
+  const guardUpd=()=>{
+    const move=+$("#guardRange").value, base=1080, val=base*(1+move/100);
+    $("#guardMove").textContent=(move>=0?"+":"")+move+"%";
+    $("#guardType").textContent=move>=0?"Take profit":"Stop loss";
+    $("#guardValue").textContent="$"+Math.round(val).toLocaleString("en-US");
+    $("#guardFee").textContent="$"+(val*0.005).toFixed(2);
+  };
+  $("#guardRange").addEventListener("input",guardUpd); guardUpd();
+}
+
+/* ---------------- app home ---------------- */
+function viewApp(){
+  document.title = "Coins · BASTION";
+  setRail(true);
+  const feat = DEMO_COINS[0];
+  app.innerHTML = `
+  <div class="featured"><div class="featured-in">
+    ${avatarHtml(feat)}
+    <div>
+      <span class="badge boost">⚡ Boosted</span> <span class="badge v4">v4</span>
+      <h2>${esc(feat.name)} <span style="color:#93a5b1;font-size:19px">$${esc(feat.symbol)}</span></h2>
+      <div style="color:#c7d3db;font-size:14px;max-width:52ch;line-height:1.55">${esc(feat.desc)}</div>
+    </div>
+    <div class="fstats">
+      <div><span>Market cap</span><b>${fmtUsd(feat.mcap)}</b></div>
+      <div><span>24h</span><b class="up">+${feat.chg}%</b></div>
+      <div><span>Volume</span><b>${fmtUsd(feat.vol)}</b></div>
+      <div><span>Holders</span><b>${feat.holders}</b></div>
+    </div>
+    <a class="btn btn-terra" href="#/coin/${feat.coin}" style="padding:13px 24px">Trade $${esc(feat.symbol)}</a>
+  </div></div>
+
+  <div class="controls">
     <div class="tabs" id="sortTabs">
       <button data-sort="trending" class="active">Trending</button>
       <button data-sort="new">New</button>
       <button data-sort="mcap">Top market cap</button>
       <button data-sort="graduated">Graduated</button>
     </div>
-    ${DEMO?'<span class="badge demo">DEMO DATA — contracts not deployed yet</span>':""}
+    <div class="cats" id="catFilters">
+      ${["All","Meme","AI","DeFi","Other"].map((c,i)=>`<button class="chip${i===0?" active":""}" data-cat="${c}">${c}</button>`).join("")}
+    </div>
+    <label class="switch"><input type="checkbox" id="boostedOnly"> Boosted only</label>
+    ${DEMO?'<span class="badge demo">DEMO DATA</span>':""}
   </div>
-  <div class="grid" id="coinGrid"><div class="empty">Loading coins…</div></div>`;
 
-  let coins = [];
-  const render = (sort) => {
-    let list = [...coins];
+  <div class="table-wrap"><table id="coinTable">
+    <thead><tr>
+      <th data-key="name">Coin</th><th data-key="mcap">Market cap</th><th data-key="chg">24h %</th>
+      <th data-key="vol">Volume</th><th data-key="holders">Holders</th><th data-key="tax">Tax</th><th data-key="age">Age</th>
+    </tr></thead>
+    <tbody id="coinRows"><tr><td colspan="7" style="text-align:center;color:var(--mute);padding:34px">Loading coins…</td></tr></tbody>
+  </table></div>`;
+
+  let coins=[], sort="trending", cat="All", boosted=false, colKey=null, colDir=-1;
+  const ageMin=a=>{const n=parseFloat(a)||0;return a.endsWith("d")?n*1440:a.endsWith("h")?n*60:n};
+  const render=()=>{
+    let list=[...coins];
+    if(cat!=="All") list=list.filter(c=>c.cat===cat);
+    if(boosted) list=list.filter(c=>c.boost);
     if(sort==="mcap") list.sort((a,b)=>b.mcap-a.mcap);
-    if(sort==="trending") list.sort((a,b)=>b.vol-a.vol);
-    if(sort==="graduated") list = list.filter(c=>c.mcap>=60000);
-    $("#coinGrid").innerHTML = list.length ? list.map(c=>`
-      <a class="card" href="#/coin/${c.coin}">
-        <div class="top">
-          <div class="avatar" style="background:${c.color||colorFor(c.symbol)}">${esc(c.symbol[0]||"?")}</div>
-          <div><h3>${esc(c.name)}</h3><span class="ticker">$${esc(c.symbol)} · ${c.age||""}</span></div>
-          <span class="badge" style="margin-left:auto">${c.tax}% tax</span>
-        </div>
-        <div class="nums">
-          <div>Market cap<b>${fmtUsd(c.mcap)}</b></div>
-          <div>24h<b class="${c.chg>=0?"up":"down"}">${c.chg>=0?"+":""}${c.chg}%</b></div>
-          <div>Volume<b>${fmtUsd(c.vol)}</b></div>
-          <div>Holders<b>${c.holders}</b></div>
-        </div>
-      </a>`).join("")
-      : `<div class="empty">No coins here yet. <a href="#/launch" style="color:var(--terra);font-weight:800">Launch the first one.</a></div>`;
+    else if(sort==="trending") list.sort((a,b)=>b.vol-a.vol);
+    else if(sort==="new") list.sort((a,b)=>ageMin(a.age)-ageMin(b.age));
+    else if(sort==="graduated") list=list.filter(c=>c.mcap>=60000).sort((a,b)=>b.mcap-a.mcap);
+    if(colKey) list.sort((a,b)=>{
+      const va=colKey==="age"?ageMin(a.age):a[colKey], vb=colKey==="age"?ageMin(b.age):b[colKey];
+      return (typeof va==="string"?va.localeCompare(vb):va-vb)*colDir;
+    });
+    document.querySelectorAll("#coinTable th").forEach(th=>{
+      const base=th.textContent.replace(/ [▲▼]$/,"");
+      th.innerHTML=esc(base)+(th.dataset.key===colKey?` <span class="arr">${colDir<0?"▼":"▲"}</span>`:"");
+    });
+    $("#coinRows").innerHTML = list.length ? list.map(c=>`
+      <tr data-coin="${c.coin}">
+        <td><div class="coin-cell">${avatarHtml(c,40)}
+          <div><b>${esc(c.name)} ${c.boost?'<span class="badge boost">⚡</span>':""}</b>
+          <small>$${esc(c.symbol)} · ${c.pair}</small></div>
+          <span class="badge v4">v4</span></div></td>
+        <td><b>${fmtUsd(c.mcap)}</b></td>
+        <td class="${c.chg>=0?"up":"down"}">${c.chg>=0?"+":""}${c.chg}%</td>
+        <td>${fmtUsd(c.vol)}</td><td>${c.holders}</td>
+        <td><span class="badge">${c.tax}% tax</span></td><td>${c.age||"—"}</td>
+      </tr>`).join("")
+      : `<tr><td colspan="7" style="text-align:center;color:var(--mute);padding:38px">
+         No coins match. <a href="#/launch" style="color:var(--terra-hi);font-weight:800">Launch the first one.</a></td></tr>`;
   };
-  $("#sortTabs").addEventListener("click", e=>{
-    const b = e.target.closest("button"); if(!b) return;
+  $("#sortTabs").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
     document.querySelectorAll("#sortTabs button").forEach(x=>x.classList.toggle("active",x===b));
-    render(b.dataset.sort);
+    sort=b.dataset.sort; colKey=null; render();
+  });
+  $("#catFilters").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#catFilters .chip").forEach(x=>x.classList.toggle("active",x===b));
+    cat=b.dataset.cat; render();
+  });
+  $("#boostedOnly").addEventListener("change",e=>{boosted=e.target.checked;render()});
+  $("#coinTable thead").addEventListener("click",e=>{
+    const th=e.target.closest("th"); if(!th) return;
+    if(colKey===th.dataset.key) colDir*=-1; else {colKey=th.dataset.key;colDir=-1}
+    render();
+  });
+  $("#coinRows").addEventListener("click",e=>{
+    const tr=e.target.closest("tr[data-coin]"); if(tr) location.hash="#/coin/"+tr.dataset.coin;
   });
 
-  if(DEMO){ coins = DEMO_COINS; render("trending"); return; }
+  if(DEMO){ coins=DEMO_COINS; render(); return; }
   (async()=>{
     try{
       const factory = new ethers.Contract(CONFIG.factory, FACTORY_ABI, readProvider());
@@ -325,272 +818,206 @@ function viewHome(){
         const t = new ethers.Contract(r.coin, ERC20_ABI, readProvider());
         const [name,symbol] = await Promise.all([t.name(),t.symbol()]);
         return {coin:r.coin,name,symbol,pair:r.pair.toLowerCase()===CONFIG.usdc.toLowerCase()?"USDC":"OKB",
-          tax:"—",mcap:0,chg:0,vol:0,holders:0,age:"",color:colorFor(symbol)};
+          tax:"—",mcap:0,chg:0,vol:0,holders:0,age:"",cat:"Other",color:colorFor(symbol)};
       }));
-      render("trending");
+      render();
     }catch(e){
-      $("#coinGrid").innerHTML = `<div class="empty">Could not read the factory contract. ${esc(e.message)}</div>`;
+      $("#coinRows").innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--down);padding:34px">
+        Could not read the factory contract. ${esc(e.message)}</td></tr>`;
     }
   })();
 }
 
-function viewLaunch(){
-  document.title = "Launch · BASTION";
-  const state = {tax:300, pair:"OKB", holder:10, burn:5, sniper:true, mcap:3211, img:""};
-  app.innerHTML = `
-  <div class="layout">
-    <div class="panel">
-      <h2>What are we launching today?</h2>
-      <div class="sub">One transaction. You pay only the network gas — no launch fee.
-      Supply is fixed at 1,000,000,000 and liquidity locks forever.</div>
-
-      <label class="f">Coin picture</label>
-      <div class="drop" id="drop">Tap to choose a picture (PNG, JPG, WEBP, GIF · max 5 MB)
-        <input type="file" id="imgInput" accept="image/*" class="hidden"></div>
-
-      <label class="f">Name</label>
-      <input type="text" id="fName" placeholder="Stone Cat" maxlength="40">
-      <label class="f">Ticker</label>
-      <input type="text" id="fSymbol" placeholder="SCAT" maxlength="10" style="text-transform:uppercase">
-      <label class="f">Description <span>(optional)</span></label>
-      <textarea id="fDesc" rows="2" placeholder="What is this coin about?"></textarea>
-
-      <label class="f">Trade tax <span>— fixed forever, paid in the pair coin</span></label>
-      <div class="seg" id="taxSeg">
-        <button data-tax="100">1%<small>$10 per $1,000 traded</small></button>
-        <button data-tax="300" class="active">3%<small>$30 per $1,000 traded</small></button>
-        <button data-tax="500">5%<small>$50 per $1,000 traded</small></button>
-      </div>
-
-      <label class="f">Paired with</label>
-      <div class="seg" id="pairSeg">
-        <button data-pair="OKB" class="active">OKB</button>
-        <button data-pair="USDC">USDC</button>
-      </div>
-
-      <label class="f">Share the tax</label>
-      <div class="range-row"><span>To holders</span><span id="holderVal">10%</span></div>
-      <input type="range" id="holderRange" min="0" max="100" value="10">
-      <div class="range-row"><span>Buyback and burn</span><span id="burnVal">5%</span></div>
-      <input type="range" id="burnRange" min="0" max="100" value="5">
-      <div class="status" id="splitNote"></div>
-
-      <label class="f">Starting market cap</label>
-      <div class="seg" id="mcapSeg">
-        <button data-mcap="3211" class="active">~$3,211</button>
-        <button data-mcap="5413">~$5,413</button>
-      </div>
-
-      <label class="f">Your first buy <span>(optional, same transaction, max 1 OKB / 100 USDC)</span></label>
-      <input type="number" id="fDevBuy" min="0" step="0.01" placeholder="0.0">
-
-      <label class="switch"><input type="checkbox" id="fSniper" checked>
-        2-minute sniper limit — one buy can take at most 1% of supply</label>
-
-      <button class="btn btn-terra" id="launchBtn" style="width:100%;margin-top:24px;padding:15px;font-size:16px">
-        ${account ? "Launch coin" : "Connect a wallet to launch"}</button>
-      <div class="status" id="launchStatus">${DEMO?"Demo mode: contracts are not deployed yet, launching is disabled.":""}</div>
-    </div>
-
-    <div class="panel" style="position:sticky;top:84px">
-      <div class="sub" style="margin:0 0 14px;font-weight:800;letter-spacing:.06em">PREVIEW</div>
-      <div class="coin-row" style="display:flex;gap:14px;align-items:center">
-        <div class="avatar" id="pvAvatar" style="background:var(--terra)">?</div>
-        <div><b id="pvName" style="font-size:18px">Your coin</b><br>
-        <span class="ticker" id="pvTicker" style="color:var(--muted);font-weight:700">$TICKER</span></div>
-        <span class="badge v4" style="margin-left:auto">v4</span>
-      </div>
-      <div style="margin-top:18px;font-size:13.5px;line-height:2">
-        Paired with <b id="pvPair">OKB</b><br>
-        Trade tax <b id="pvTax">3%</b><br>
-        Starts at <b id="pvMcap">~$3,211</b> market cap
-      </div>
-      <div style="margin-top:14px;font-weight:700;font-size:13px" id="pvTaxTitle">Who the 3% tax pays</div>
-      <div class="taxbar" id="pvBar"></div>
-      <div class="legend" id="pvLegend"></div>
-    </div>
-  </div>`;
-
-  const upd = () => {
-    const name = $("#fName").value || "Your coin";
-    const sym = ($("#fSymbol").value || "TICKER").toUpperCase();
-    $("#pvName").textContent = name;
-    $("#pvTicker").textContent = "$" + sym;
-    $("#pvAvatar").textContent = sym[0] || "?";
-    $("#pvAvatar").style.background = state.img ? "transparent" : colorFor(sym);
-    $("#pvPair").textContent = state.pair;
-    $("#pvTax").textContent = (state.tax/100) + "%";
-    $("#pvMcap").textContent = "~$" + state.mcap.toLocaleString();
-    $("#pvTaxTitle").textContent = `Who the ${state.tax/100}% tax pays`;
-    let holder = state.holder, burn = state.burn;
-    if(burn>0 && holder<5){ $("#splitNote").textContent = "Burn needs at least 5% to holders — we will raise holders to 5%."; }
-    else if(holder+burn>100){ $("#splitNote").textContent = "Holder + burn cannot pass 100%."; }
-    else $("#splitNote").textContent = "";
-    const creator = Math.max(0, 100-holder-burn);
-    $("#holderVal").textContent = holder+"%"; $("#burnVal").textContent = burn+"%";
-    $("#pvBar").innerHTML =
-      `<div style="width:${creator}%;background:var(--terra)"></div>
-       <div style="width:${holder}%;background:var(--green)"></div>
-       <div style="width:${burn}%;background:var(--ink)"></div>`;
-    $("#pvLegend").innerHTML =
-      `<span><i class="dot" style="background:var(--terra)"></i>You ${creator}%</span>
-       <span><i class="dot" style="background:var(--green)"></i>Holders ${holder}%</span>
-       <span><i class="dot" style="background:var(--ink)"></i>Burn ${burn}%</span>`;
-  };
-  const segWire = (id, key, cast=v=>v) => $(id).addEventListener("click", e=>{
-    const b=e.target.closest("button"); if(!b) return;
-    document.querySelectorAll(id+" button").forEach(x=>x.classList.toggle("active",x===b));
-    state[key]=cast(b.dataset[key==="tax"?"tax":key]); upd();
+/* ---------------- coin page ---------------- */
+function seededCandles(seed,n,vol){
+  let s=seed; const rnd=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648};
+  let p=1; const out=[];
+  for(let i=0;i<n;i++){
+    const o=p, drift=(rnd()-0.46)*vol;
+    const c=Math.max(0.05,o*(1+drift));
+    out.push({o,c,h:Math.max(o,c)*(1+rnd()*vol*0.5),l:Math.min(o,c)*(1-rnd()*vol*0.5),v:0.3+rnd()});
+    p=c;
+  }
+  return out;
+}
+function drawChart(coin,tf,mode){
+  const cv=$("#chart"); if(!cv) return;
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
+  cv.width=W*dpr; cv.height=H*dpr;
+  const ctx=cv.getContext("2d"); ctx.scale(dpr,dpr);
+  const vols={"1m":0.09,"5m":0.07,"15m":0.06,"1h":0.05,"4h":0.045,"1d":0.04};
+  const seed=[...coin.symbol].reduce((a,c)=>a+c.charCodeAt(0)*7,0)+tf.length*131;
+  const data=seededCandles(seed,56,vols[tf]||0.05);
+  const endVal = mode==="mcap" ? coin.mcap : coin.mcap/1e9;
+  const scale = endVal/data[data.length-1].c;
+  const vals=data.map(d=>({o:d.o*scale,c:d.c*scale,h:d.h*scale,l:d.l*scale,v:d.v}));
+  const hi=Math.max(...vals.map(d=>d.h)), lo=Math.min(...vals.map(d=>d.l));
+  const padR=74,padT=14,padB=30, plotW=W-padR-8, plotH=H-padT-padB;
+  const y=v=>padT+(hi-v)/(hi-lo||1)*plotH;
+  ctx.font="11px 'Red Hat Mono',monospace"; ctx.fillStyle="#5d676d";
+  for(let i=0;i<=4;i++){
+    const v=lo+(hi-lo)*i/4, yy=y(v);
+    ctx.strokeStyle="#eef1f2"; ctx.beginPath(); ctx.moveTo(0,yy); ctx.lineTo(plotW,yy); ctx.stroke();
+    ctx.fillText(mode==="mcap"?fmtUsd(v):fmtPrice(v),plotW+8,yy+4);
+  }
+  const bw=plotW/vals.length;
+  vals.forEach((d,i)=>{
+    const x=i*bw+bw*0.18, w=Math.max(2,bw*0.64), up=d.c>=d.o;
+    ctx.fillStyle=up?"rgba(20,119,74,.16)":"rgba(192,57,31,.16)";
+    const vh=d.v*plotH*0.16; ctx.fillRect(x,padT+plotH-vh,w,vh);
+    ctx.strokeStyle=up?"#14774a":"#c0391f"; ctx.fillStyle=up?"#14774a":"#c0391f";
+    ctx.beginPath(); ctx.moveTo(x+w/2,y(d.h)); ctx.lineTo(x+w/2,y(d.l)); ctx.stroke();
+    const top=y(Math.max(d.o,d.c)), hgt=Math.max(1.5,Math.abs(y(d.o)-y(d.c)));
+    ctx.fillRect(x,top,w,hgt);
   });
-  segWire("#taxSeg","tax",Number); segWire("#pairSeg","pair"); segWire("#mcapSeg","mcap",Number);
-  ["#fName","#fSymbol"].forEach(id=>$(id).addEventListener("input",upd));
-  $("#holderRange").addEventListener("input",e=>{state.holder=+e.target.value;upd()});
-  $("#burnRange").addEventListener("input",e=>{state.burn=+e.target.value;upd()});
-  $("#drop").addEventListener("click",()=>$("#imgInput").click());
-  $("#imgInput").addEventListener("change",e=>{
-    const f=e.target.files[0]; if(!f) return;
-    if(f.size>5*1024*1024){ alert("Picture is over 5 MB."); return; }
-    const r=new FileReader();
-    r.onload=()=>{ state.img=r.result;
-      $("#drop").innerHTML=`<img src="${r.result}" alt="">`;
-      $("#pvAvatar").innerHTML=`<img src="${r.result}" style="width:100%;height:100%;object-fit:cover;border-radius:16px" alt="">`;
-      upd(); };
-    r.readAsDataURL(f);
-  });
-  upd();
-
-  $("#launchBtn").addEventListener("click", async ()=>{
-    const st = $("#launchStatus");
-    if(DEMO){ st.textContent="Demo mode: deploy the contracts first (see README), then fill CONFIG.factory."; st.className="status err"; return; }
-    if(!account){ await connect(); return; }
-    try{
-      st.className="status"; st.textContent="Preparing launch…";
-      const name=$("#fName").value.trim(), symbol=$("#fSymbol").value.trim().toUpperCase();
-      if(!name||!symbol) throw new Error("Name and ticker are required.");
-      let holder=state.holder, burn=state.burn;
-      if(burn>0&&holder<5) holder=5;
-      if(holder+burn>100) throw new Error("Holder + burn cannot pass 100%.");
-      const pairAddr = state.pair==="OKB"?CONFIG.wokb:CONFIG.usdc;
-      const pairDec = state.pair==="OKB"?18:6;
-      const factory = new ethers.Contract(CONFIG.factory, FACTORY_ABI, signer);
-      const saltNonce = BigInt(Date.now());
-      const metadataURI = $("#fDesc").value.trim();
-      const predicted = await factory.predictCoinAddress(account,name,symbol,metadataURI,saltNonce);
-      // price: pair-per-coin at starting mcap; invert if coin is currency1
-      const pairPerCoin = state.pair==="OKB" ? (state.mcap/okbUsd)/1e9 : state.mcap/1e9;
-      const ratio = predicted.toLowerCase() < pairAddr.toLowerCase()
-        ? pairPerCoin * 10**(pairDec-18) : (1/pairPerCoin) * 10**(18-pairDec);
-      const sqrtPriceX96 = BigInt(Math.floor(Math.sqrt(ratio) * 2**96));
-      const devBuy = parseFloat($("#fDevBuy").value||"0");
-      const params = {name,symbol,metadataURI,pair:pairAddr,taxBps:state.tax,
-        holderBps:holder*100,burnBps:burn*100,sniperLimit:$("#fSniper").checked,
-        sqrtPriceX96,devBuyAmount:0n,saltNonce};
-      let tx;
-      if(state.pair==="OKB"){
-        tx = await factory.launch(params,{value:ethers.parseEther(String(devBuy||0))});
-      }else{
-        params.devBuyAmount = ethers.parseUnits(String(devBuy||0),6);
-        if(devBuy>0){
-          const usdc=new ethers.Contract(CONFIG.usdc,ERC20_ABI,signer);
-          const allow=await usdc.allowance(account,CONFIG.factory);
-          if(allow<params.devBuyAmount){ st.textContent="Approving USDC…";
-            await (await usdc.approve(CONFIG.factory,params.devBuyAmount)).wait(); }
-        }
-        tx = await factory.launch(params);
-      }
-      st.textContent="Launching… "+tx.hash;
-      await tx.wait();
-      st.className="status ok"; st.textContent="Launched. Your coin is live:";
-      location.hash = "#/coin/"+predicted;
-    }catch(e){ st.className="status err"; st.textContent = e.shortMessage||e.message; }
-  });
+  const last=vals[vals.length-1].c;
+  ctx.strokeStyle="#b9512a"; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(0,y(last)); ctx.lineTo(plotW,y(last)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle="#b9512a"; ctx.font="bold 11px 'Red Hat Mono',monospace";
+  ctx.fillText(mode==="mcap"?fmtUsd(last):fmtPrice(last),plotW+8,y(last)+4);
+  ctx.fillStyle="#5d676d"; ctx.font="11px 'Red Hat Mono',monospace";
+  ctx.fillText(tf+" candles"+(DEMO?" · demo data":""),2,H-8);
 }
 
 async function viewCoin(addr){
+  setRail(true);
   const demo = DEMO_COINS.find(c=>c.coin.toLowerCase()===addr.toLowerCase());
-  let coin = demo || {coin:addr,name:"Coin",symbol:"—",pair:"OKB",tax:3,mcap:0,chg:0,vol:0,holders:0,age:"",creatorBps:8500,holderBps:1000,burnBps:500,color:colorFor(addr)};
+  let coin = demo || {coin:addr,name:"Coin",symbol:"—",pair:"OKB",tax:3,mcap:0,chg:0,vol:0,holders:0,age:"",cat:"Other",trades:0,taxPaid:0,creatorBps:8500,holderBps:1000,burnBps:500,color:colorFor(addr),desc:""};
   document.title = `${coin.name} ($${coin.symbol}) · BASTION`;
   const gradPct = Math.min(100, Math.round(coin.mcap/60000*100));
+  const price = coin.mcap/1e9;
   app.innerHTML = `
-  <div style="padding-top:28px">
-    <a href="#/" style="font-weight:700;color:var(--muted)">← All coins</a>
-    <div style="display:flex;gap:16px;align-items:center;margin-top:14px;flex-wrap:wrap">
-      <div class="avatar" style="background:${coin.color}">${esc(coin.symbol[0]||"?")}</div>
-      <div>
-        <h1 style="font-family:Fraunces,serif;margin:0;font-size:32px">${esc(coin.name)}
-          <span style="color:var(--muted);font-size:19px">$${esc(coin.symbol)}</span></h1>
-        <span class="badge v4">Uniswap v4</span> <span class="badge">${coin.tax}% tax</span>
-        ${DEMO?'<span class="badge demo">DEMO</span>':""}
-        <span class="mono" style="color:var(--muted)">${shortAddr(coin.coin)}</span>
-        <button class="btn" style="padding:4px 12px;font-size:12px" id="copyAddr">Copy</button>
-      </div>
-    </div>
-    <div class="stat-strip">
-      <div class="stat"><span>Market cap</span><b>${fmtUsd(coin.mcap)}</b></div>
-      <div class="stat"><span>24h change</span><b class="${coin.chg>=0?"up":"down"}">${coin.chg>=0?"+":""}${coin.chg}%</b></div>
-      <div class="stat"><span>24h volume</span><b>${fmtUsd(coin.vol)}</b></div>
-      <div class="stat"><span>Holders</span><b>${coin.holders}</b></div>
-      <div class="stat"><span>Paired with</span><b>${coin.pair}</b></div>
-    </div>
-    <div class="layout" style="padding-top:6px">
-      <div>
-        <div class="panel">
-          <div class="tabs" id="coinTabs">
-            <button data-tab="trades" class="active">Trades</button>
-            <button data-tab="holders">Holders</button>
-            <button data-tab="tax">Where the tax goes</button>
-            <button data-tab="safety">Safety check</button>
+  <div class="coin-grid">
+    <div>
+      <div class="coin-head">
+        ${avatarHtml(coin,64)}
+        <div style="min-width:0">
+          <h1>${esc(coin.name)} <span class="ticker">$${esc(coin.symbol)}</span></h1>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;align-items:center">
+            <span class="badge v4">v4</span><span class="badge">${coin.tax}% tax</span>
+            ${coin.boost?'<span class="badge boost">⚡ Boosted</span>':""}
+            ${DEMO?'<span class="badge demo">DEMO</span>':""}
+            <span style="color:var(--mute);font-size:13px;font-weight:600">${coin.age} old · paired with ${coin.pair}</span>
           </div>
-          <div id="tabBody" style="margin-top:16px"></div>
+          <div class="addr-row">
+            <span class="mono">${shortAddr(coin.coin)}</span>
+            <button class="icon-btn" id="copyAddr" title="Copy address" style="width:28px;height:28px;font-size:12px">⧉</button>
+            <a class="icon-btn" title="View on explorer" style="width:28px;height:28px;font-size:12px" target="_blank" rel="noopener" href="${CONFIG.explorer}/address/${coin.coin}">↗</a>
+          </div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="icon-btn" id="shareBtn" title="Share">↗</button>
+          <button class="icon-btn" id="watchBtn" title="Watchlist">☆</button>
         </div>
       </div>
-      <div>
-        <div class="panel">
-          <div class="buy-sell">
-            <button id="buyTab" class="active-buy">Buy</button>
-            <button id="sellTab">Sell</button>
-          </div>
-          <label class="f" id="amtLabel">Amount (${coin.pair})</label>
-          <input type="number" id="tradeAmt" min="0" step="any" placeholder="0.0">
-          <div class="presets" id="presets"></div>
-          <label class="f">Slippage %</label>
-          <input type="number" id="slippage" value="5" min="0.1" step="0.1">
-          <button class="btn btn-terra" id="tradeBtn" style="width:100%;margin-top:18px;padding:14px;font-size:15px">
-            ${account?"Trade":"Connect a wallet to trade"}</button>
-          <div class="status" id="tradeStatus">${DEMO?"Demo mode: trading is disabled until contracts are deployed.":""}</div>
-        </div>
-        <div class="panel" style="margin-top:16px">
-          <b>To Graduated — ${gradPct}%</b>
-          <div class="progress" style="margin:10px 0"><div style="width:${gradPct}%"></div></div>
-          <div style="color:var(--muted);font-size:13px;line-height:1.55">
-          Graduated is a badge at about $60K market cap. Nothing migrates and nothing
-          changes — the coin already trades on Uniswap v4.</div>
-        </div>
-        <div class="panel" style="margin-top:16px">
-          <b>Who the ${coin.tax}% tax pays</b>
-          <div class="taxbar">
-            <div style="width:${coin.creatorBps/100}%;background:var(--terra)"></div>
-            <div style="width:${coin.holderBps/100}%;background:var(--green)"></div>
-            <div style="width:${coin.burnBps/100}%;background:var(--ink)"></div>
-          </div>
-          <div class="legend">
-            <span><i class="dot" style="background:var(--terra)"></i>Creator ${coin.creatorBps/100}%</span>
-            <span><i class="dot" style="background:var(--green)"></i>Holders ${coin.holderBps/100}%</span>
-            <span><i class="dot" style="background:var(--ink)"></i>Burn ${coin.burnBps/100}%</span>
-          </div>
-          <button class="btn" id="claimBtn" style="width:100%;margin-top:16px">Claim holder dividends</button>
-          <div class="status" id="claimStatus"></div>
-        </div>
-      </div>
-    </div>
-  </div>`;
 
+      <div class="stat-strip">
+        <div class="stat"><span>Market cap</span><b>${fmtUsd(coin.mcap)}</b>
+          <small class="${coin.chg>=0?"up":"down"}">${coin.chg>=0?"+":""}${coin.chg}% 24h</small></div>
+        <div class="stat"><span>Price</span><b>${fmtPrice(price)}</b><small style="color:var(--mute)">per coin</small></div>
+        <div class="stat"><span>24h volume</span><b>${fmtUsd(coin.vol)}</b><small style="color:var(--mute)">${coin.trades||0} trades</small></div>
+        <div class="stat"><span>Holders</span><b>${coin.holders}</b><small style="color:var(--mute)">wallets</small></div>
+        <div class="stat"><span>Tax paid</span><b>${fmtUsd(coin.taxPaid||0)}</b><small style="color:var(--mute)">all time</small></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-tools">
+          <div class="tf" id="tfSeg">
+            ${["1m","5m","15m","1h","4h","1d"].map((t,i)=>`<button data-tf="${t}" class="${t==="15m"?"active":""}">${t}</button>`).join("")}
+          </div>
+          <div class="tf" id="chartMode">
+            <button data-mode="mcap" class="active">Market cap</button>
+            <button data-mode="price">Price</button>
+          </div>
+          <button class="icon-btn" id="chartFull" title="Fullscreen" style="margin-left:auto">⛶</button>
+        </div>
+        <canvas id="chart"></canvas>
+      </div>
+
+      <div class="panel" style="padding-top:8px">
+        <div class="coin-tabs" id="coinTabs">
+          <button data-tab="trades" class="active">Trades</button>
+          <button data-tab="holders">Holders</button>
+          <button data-tab="tax">Where the tax goes</button>
+          <button data-tab="safety">Safety check</button>
+          <button data-tab="about">About</button>
+        </div>
+        <div class="tab-body" id="tabBody"></div>
+      </div>
+    </div>
+
+    <div class="side-stack">
+      <div class="panel">
+        <div class="buy-sell">
+          <button id="buyTab" class="active-buy">Buy</button>
+          <button id="sellTab">Sell</button>
+        </div>
+        <label class="f" id="amtLabel" style="margin-top:0">Amount (${coin.pair})</label>
+        <input type="number" id="tradeAmt" min="0" step="any" placeholder="0.0">
+        <div class="presets" id="presets"></div>
+        <label class="f">Slippage %</label>
+        <input type="number" id="slippage" value="5" min="0.1" step="0.1">
+        <button class="btn ${"btn-terra"}" id="tradeBtn" style="width:100%;margin-top:18px;padding:15px;font-size:15px;border-radius:14px">
+          ${account?"Trade":"Connect a wallet to trade"}</button>
+        <div class="status" id="tradeStatus">${DEMO?"Demo mode: trading is disabled until contracts are deployed.":""}</div>
+        <div style="font-size:12.5px;color:var(--mute);line-height:1.55;margin-top:6px">
+          Trading costs the coin's own ${coin.tax}% tax plus gas. Nothing on top.</div>
+      </div>
+
+      <div class="panel">
+        <h3>To Graduated — ${gradPct}%</h3>
+        <div class="progress" style="margin:12px 0"><div style="width:${gradPct}%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);font-weight:700">
+          <span>${fmtUsd(coin.mcap)}</span><span>~$60K badge</span></div>
+        <p style="color:var(--ink-2);font-size:13.5px;line-height:1.6;margin:12px 0 0">
+        Graduated is only a badge at about $60K market cap. Nothing migrates and nothing
+        changes — this coin already trades on Uniswap v4.</p>
+      </div>
+
+      <div class="panel">
+        <h3>Who the ${coin.tax}% tax pays</h3>
+        <div class="taxbar">
+          <div style="width:${coin.creatorBps/100}%;background:var(--terra)"></div>
+          <div style="width:${coin.holderBps/100}%;background:var(--up)"></div>
+          <div style="width:${coin.burnBps/100}%;background:var(--ink)"></div>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--terra)"></i>Creator ${coin.creatorBps/100}%</span>
+          <span><i class="dot" style="background:var(--up)"></i>Holders ${coin.holderBps/100}%</span>
+          <span><i class="dot" style="background:var(--ink)"></i>Burn ${coin.burnBps/100}%</span>
+        </div>
+        <button class="btn" id="claimBtn" style="width:100%;margin-top:16px">Claim holder dividends</button>
+        <div class="status" id="claimStatus"></div>
+      </div>
+    </div>
+  </div>
+  <div style="height:56px"></div>`;
+
+  let tf="15m", chartMode="mcap";
+  const paint=()=>drawChart(coin,tf,chartMode);
+  requestAnimationFrame(paint);
+  $("#tfSeg").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#tfSeg button").forEach(x=>x.classList.toggle("active",x===b));
+    tf=b.dataset.tf; paint();
+  });
+  $("#chartMode").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#chartMode button").forEach(x=>x.classList.toggle("active",x===b));
+    chartMode=b.dataset.mode; paint();
+  });
+  $("#chartFull").addEventListener("click",()=>{
+    const card=$(".chart-card"); if(card.requestFullscreen) card.requestFullscreen();
+  });
   $("#copyAddr").addEventListener("click",()=>navigator.clipboard.writeText(coin.coin));
+  $("#shareBtn").addEventListener("click",()=>navigator.clipboard.writeText(location.href));
+  $("#watchBtn").addEventListener("click",e=>{
+    const b=e.currentTarget, on=b.classList.toggle("on"); b.textContent=on?"★":"☆";
+  });
+
   let side = "buy";
   const presets = coin.pair==="OKB" ? [0.1,0.5,1,5] : [10,50,100,500];
-  const renderPresets = () => $("#presets").innerHTML =
-    presets.map(p=>`<button data-p="${p}">${p}</button>`).join("");
-  renderPresets();
+  $("#presets").innerHTML = presets.map(p=>`<button data-p="${p}">${p}</button>`).join("");
   $("#presets").addEventListener("click",e=>{
     const b=e.target.closest("button"); if(b) $("#tradeAmt").value=b.dataset.p;
   });
@@ -603,38 +1030,76 @@ async function viewCoin(addr){
   $("#sellTab").addEventListener("click",()=>setSide("sell"));
 
   const tabBody = $("#tabBody");
+  const demoTrades = [
+    ["2m","Buy","0x91c2…77aa","0.42 OKB",price,coin.mcap],
+    ["6m","Sell","0x3f0d…b21c","0.08 OKB",price*0.98,coin.mcap*0.98],
+    ["11m","Buy","0xa771…09de","1.20 OKB",price*0.96,coin.mcap*0.96],
+    ["19m","Buy","0x55e1…c902","0.25 OKB",price*0.93,coin.mcap*0.93],
+    ["27m","Sell","0xd812…41f0","0.31 OKB",price*0.95,coin.mcap*0.95],
+    ["38m","Buy","0x77ab…e6d3","2.00 OKB",price*0.89,coin.mcap*0.89],
+  ];
   const renderTab = async (tab) => {
     if(tab==="tax"){
-      tabBody.innerHTML = `<p style="line-height:1.65;color:var(--muted)">
-        Every buy and sell pays ${coin.tax}% in ${coin.pair}, never in the coin itself,
-        so nothing gets dumped on the chart to pay anyone. The split above was fixed at
-        launch and cannot change. Holders earn in proportion to how much they hold —
-        nothing to stake, nothing to lock. Burn share buys the coin back and destroys it.</p>`;
+      const total=coin.taxPaid||0;
+      tabBody.innerHTML = `
+        <p style="line-height:1.7;color:var(--ink-2);margin-top:0">Every buy and sell pays
+        ${coin.tax}% in ${coin.pair}, never in the coin itself, so nothing gets dumped on the
+        chart to pay anyone. The split was fixed at launch and cannot change. Holders earn in
+        proportion to how much they hold — nothing to stake, nothing to lock. The burn share
+        buys the coin back and destroys it.</p>
+        <table><thead><tr><th style="text-align:left">Goes to</th><th>Share</th><th>Collected so far</th></tr></thead>
+        <tbody>
+          <tr><td><i class="dot" style="background:var(--terra)"></i>Creator</td><td>${coin.creatorBps/100}%</td><td><b>${fmtUsd(total*coin.creatorBps/10000)}</b></td></tr>
+          <tr><td><i class="dot" style="background:var(--up)"></i>Holders</td><td>${coin.holderBps/100}%</td><td><b>${fmtUsd(total*coin.holderBps/10000)}</b></td></tr>
+          <tr><td><i class="dot" style="background:var(--ink)"></i>Buyback &amp; burn</td><td>${coin.burnBps/100}%</td><td><b>${fmtUsd(total*coin.burnBps/10000)}</b></td></tr>
+        </tbody></table>
+        ${DEMO?'<div class="status">Demo figures. Live mode reads the hook accounting on-chain.</div>':""}`;
       return;
     }
     if(tab==="safety"){
       const rows = [
-        ["Liquidity locked in the contract, permanently", true],
-        ["Fixed supply of 1,000,000,000 — no mint function", true],
-        ["Trade tax fixed at launch, cannot be raised", true],
-        ["Trades on Uniswap v4 from the first block", true],
-        ["Creator cannot pull liquidity or pause trading", true],
+        ["Liquidity locked permanently","The pool's liquidity sits in the launchpad contract with no removal path — the creator cannot pull it."],
+        ["Fixed supply of 1,000,000,000","Created once at launch. There is no mint function."],
+        [`Trade tax fixed at ${coin.tax}%`,"Set by the creator at launch and impossible to raise or redirect."],
+        ["Trades on Uniswap v4","Live from the first block. No bonding curve, no migration event."],
+        ["No pause, no blacklist","Trading cannot be switched off and wallets cannot be blocked."],
+        ["Holder concentration","Top 10 wallets hold about 21% of supply in this demo snapshot."],
       ];
-      tabBody.innerHTML = rows.map(([t,ok])=>
-        `<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f3ead9;font-weight:600">
-          <span style="color:${ok?"var(--green)":"var(--red)"}">${ok?"✓":"✕"}</span>${t}</div>`).join("");
+      tabBody.innerHTML = rows.map(([t,d])=>
+        `<div class="check-row"><span class="ck">✓</span><div>${t}<small>${d}</small></div></div>`).join("")
+        + (DEMO?'<div class="status">Demo snapshot. Live mode checks these against the contracts.</div>':"");
+      return;
+    }
+    if(tab==="about"){
+      tabBody.innerHTML = `
+        <p style="line-height:1.7;color:var(--ink-2);margin-top:0">${esc(coin.desc||"No description yet.")}</p>
+        <table><tbody>
+          <tr><td style="color:var(--mute);font-weight:700">Contract</td>
+            <td class="mono" style="text-align:left">${coin.coin}</td></tr>
+          <tr><td style="color:var(--mute);font-weight:700">Paired with</td><td style="text-align:left">${coin.pair} on Uniswap v4</td></tr>
+          <tr><td style="color:var(--mute);font-weight:700">Category</td><td style="text-align:left">${coin.cat||"Other"}</td></tr>
+          <tr><td style="color:var(--mute);font-weight:700">Launched</td><td style="text-align:left">${coin.age||"—"} ago</td></tr>
+        </tbody></table>`;
       return;
     }
     if(DEMO){
       tabBody.innerHTML = tab==="trades"
-        ? `<table><tr><th>Type</th><th>Trader</th><th>Amount</th><th>Market cap</th></tr>
-           ${[["Buy","0x91c2…77aa","0.42 OKB","$10.8K"],["Sell","0x3f0d…b21c","0.08 OKB","$10.6K"],["Buy","0xa771…09de","1.20 OKB","$10.4K"]]
-             .map(r=>`<tr><td class="${r[0]==="Buy"?"up":"down"}">${r[0]}</td><td class="mono">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}</table>
+        ? `<div style="display:flex;gap:8px;margin-bottom:8px">
+             <button class="chip active">All</button><button class="chip">Buys</button><button class="chip">Sells</button></div>
+           <div style="overflow-x:auto"><table>
+           <thead><tr><th style="text-align:left">Time</th><th style="text-align:left">Type</th><th style="text-align:left">Trader</th><th>Amount</th><th>Price</th><th>Market cap</th><th>Tx</th></tr></thead>
+           <tbody>${demoTrades.map(r=>`<tr><td style="text-align:left;color:var(--mute)">${r[0]}</td>
+             <td style="text-align:left" class="${r[1]==="Buy"?"up":"down"}">${r[1]}</td>
+             <td style="text-align:left" class="mono">${r[2]}</td><td>${r[3]}</td>
+             <td>${fmtPrice(r[4])}</td><td>${fmtUsd(r[5])}</td><td class="mono">↗</td></tr>`).join("")}</tbody></table></div>
            <div class="status">Demo rows. Live mode reads PoolManager Swap events for this pool.</div>`
-        : `<table><tr><th>#</th><th>Holder</th><th>% supply</th></tr>
-           ${[["1","0x91c2…77aa","4.21%"],["2","0xa771…09de","2.87%"],["3","0x3f0d…b21c","1.94%"]]
-             .map(r=>`<tr><td>${r[0]}</td><td class="mono">${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>
-           <div class="status">Demo rows. Live mode aggregates Transfer events.</div>`;
+        : `<div style="overflow-x:auto"><table>
+           <thead><tr><th style="text-align:left">#</th><th style="text-align:left">Holder</th><th>% supply</th><th>Value</th></tr></thead>
+           <tbody>${[["1","0x91c2…77aa","4.21%"],["2","0xa771…09de","2.87%"],["3","0x3f0d…b21c","1.94%"],
+                      ["4","0x55e1…c902","1.52%"],["5","0xd812…41f0","1.18%"]]
+             .map(r=>`<tr><td style="text-align:left">${r[0]}</td><td style="text-align:left" class="mono">${r[1]}</td>
+               <td>${r[2]}</td><td>${fmtUsd(coin.mcap*parseFloat(r[2])/100)}</td></tr>`).join("")}</tbody></table></div>
+           <div class="status">Demo rows. Live mode aggregates Transfer events. Top 10 hold about 21%.</div>`;
       return;
     }
     tabBody.innerHTML = `<div class="status">Reading chain…</div>`;
@@ -651,12 +1116,12 @@ async function viewCoin(addr){
           const coinIsZero = coin.coin.toLowerCase() < (coin.pair==="OKB"?CONFIG.wokb:CONFIG.usdc).toLowerCase();
           const coinDelta = coinIsZero?a0:a1;
           const buy = coinDelta>0n;
-          return `<tr><td class="${buy?"up":"down"}">${buy?"Buy":"Sell"}</td>
-            <td class="mono">${shortAddr(l.args.sender)}</td>
+          return `<tr><td style="text-align:left" class="${buy?"up":"down"}">${buy?"Buy":"Sell"}</td>
+            <td style="text-align:left" class="mono">${shortAddr(l.args.sender)}</td>
             <td class="mono"><a target="_blank" href="${CONFIG.explorer}/tx/${l.transactionHash}">${shortAddr(l.transactionHash)}</a></td></tr>`;
         }).join("");
         tabBody.innerHTML = rows
-          ? `<table><tr><th>Type</th><th>Trader</th><th>Tx</th></tr>${rows}</table>`
+          ? `<div style="overflow-x:auto"><table><thead><tr><th style="text-align:left">Type</th><th style="text-align:left">Trader</th><th>Tx</th></tr></thead><tbody>${rows}</tbody></table></div>`
           : `<div class="empty">No trades in the last 50,000 blocks.</div>`;
       }else{
         const token = new ethers.Contract(coin.coin, ERC20_ABI, rp);
@@ -670,9 +1135,9 @@ async function viewCoin(addr){
         const supply = await token.totalSupply();
         const rows = [...bal.entries()].filter(([,v])=>v>0n)
           .sort((a,b)=>b[1]>a[1]?1:-1).slice(0,25)
-          .map(([a,v],i)=>`<tr><td>${i+1}</td><td class="mono">${shortAddr(a)}${a.toLowerCase()===CONFIG.poolManager.toLowerCase()?" (pool)":""}</td>
+          .map(([a,v],i)=>`<tr><td style="text-align:left">${i+1}</td><td style="text-align:left" class="mono">${shortAddr(a)}${a.toLowerCase()===CONFIG.poolManager.toLowerCase()?" (pool)":""}</td>
             <td>${(Number(v*10000n/supply)/100).toFixed(2)}%</td></tr>`).join("");
-        tabBody.innerHTML = `<table><tr><th>#</th><th>Holder</th><th>% supply</th></tr>${rows}</table>
+        tabBody.innerHTML = `<div style="overflow-x:auto"><table><thead><tr><th style="text-align:left">#</th><th style="text-align:left">Holder</th><th>% supply</th></tr></thead><tbody>${rows}</tbody></table></div>
           <div class="status">Aggregated from Transfer events (last 200,000 blocks). A full indexer replaces this in phase 2.</div>`;
       }
     }catch(e){ tabBody.innerHTML = `<div class="status err">${esc(e.shortMessage||e.message)}</div>`; }
@@ -758,34 +1223,265 @@ async function viewCoin(addr){
   });
 }
 
-function viewDocs(){
-  document.title = "How it works · BASTION";
+/* ---------------- launch ---------------- */
+function viewLaunch(){
+  document.title = "Launch · BASTION";
+  setRail(false);
+  const state = {tax:300, pair:"OKB", holder:10, burn:5, sniper:true, mcap:3211, img:""};
   app.innerHTML = `
-  <div style="max-width:720px;padding:44px 0 70px">
-    <h1 style="font-family:Fraunces,serif;font-size:40px;margin:0 0 18px">How BASTION works</h1>
-    ${[
-      ["Launch","A picture, a name, a ticker and a trade tax. One transaction later the coin trades on Uniswap v4. You pay only the network gas. Supply is 1,000,000,000, created once, and liquidity is locked in the contract for good."],
-      ["The trade tax","Every buy and sell pays 1%, 3% or 5% in the pair coin (OKB or USDC), never in the coin itself. You decide the split at launch — creator, holders, buyback-and-burn — and it can never change."],
-      ["Coins that pay holders","If you share the tax, holding earns OKB or USDC in proportion to how much is held. Nothing to stake, nothing to lock. Claim whenever you like."],
-      ["Sniper limit","Optional. For the first 2 minutes one transaction can buy at most 1% of the supply. Your own first buy, in the launch transaction, is exempt and capped."],
-      ["Graduated","A badge at about $60K market cap. Nothing migrates — the coin was on Uniswap v4 from the first block."],
-      ["What it costs","Launching: gas only. Trading: the coin's own tax and gas, nothing on top. Claiming: gas only."],
-    ].map(([h,p])=>`<h2 style="font-family:Fraunces,serif;margin:30px 0 8px">${h}</h2>
-      <p style="color:var(--muted);line-height:1.7;margin:0">${p}</p>`).join("")}
+  <div class="launch-grid">
+    <div>
+      <h1>What are we launching today?</h1>
+      <p class="launch-sub">A picture, a name, a ticker. One signature later it trades on
+      Uniswap v4 and the tax you set starts paying you. You pay only the network gas —
+      there is no launch fee.</p>
+
+      <label class="f" style="margin-top:0">Coin picture <span>— PNG, JPG, WEBP or GIF, up to 5 MB</span></label>
+      <div class="drop" id="drop">Tap or drop your coin picture here</div>
+      <input type="file" id="imgInput" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden">
+
+      <label class="f">Name</label>
+      <input type="text" id="fName" placeholder="e.g. Rampart Frog" maxlength="40">
+      <label class="f">Ticker</label>
+      <input type="text" id="fSymbol" placeholder="FROG" maxlength="10" style="text-transform:uppercase">
+      <label class="f">Description <span>— optional, tell people what this is</span></label>
+      <textarea id="fDesc" rows="3" placeholder="A frog that lives in the moat and shares its tax with the pond."></textarea>
+
+      <label class="f">Trade tax <span>— set once, can never change</span></label>
+      <div class="seg" id="taxSeg">
+        <button data-v="100">1%<small>$10 per $1,000 traded</small></button>
+        <button data-v="300" class="active">3%<small>$30 per $1,000 traded</small></button>
+        <button data-v="500">5%<small>$50 per $1,000 traded</small></button>
+      </div>
+
+      <label class="f">Paired with</label>
+      <div class="seg" id="pairSeg">
+        <button data-v="OKB" class="active">OKB<small>the X Layer coin</small></button>
+        <button data-v="USDC">USDC<small>stable dollars</small></button>
+      </div>
+
+      <details class="settings" open>
+        <summary>Settings <span style="color:var(--mute);font-size:13px">all optional ▾</span></summary>
+        <div class="settings-body">
+          <label class="f">Links <span>— website, X, Telegram</span></label>
+          <input type="text" id="fLinks" placeholder="https://…  ·  @handle  ·  t.me/…">
+
+          <label class="f">Your first buy <span>— bought inside the launch transaction, so nobody front-runs you. Max 1 OKB / 100 USDC</span></label>
+          <input type="number" id="fDevBuy" min="0" step="any" placeholder="0.0">
+
+          <label class="f">Share the tax</label>
+          <div class="range-row"><span>To holders</span><span id="holderVal">10%</span></div>
+          <input type="range" id="holderRange" min="0" max="90" step="5" value="10">
+          <div class="range-row"><span>Buyback and burn</span><span id="burnVal">5%</span></div>
+          <input type="range" id="burnRange" min="0" max="90" step="5" value="5">
+          <div class="status" id="splitNote"></div>
+
+          <label class="f">Starting market cap</label>
+          <div class="seg" id="mcapSeg">
+            <button data-v="3211" class="active">$3,211<small>gentle start</small></button>
+            <button data-v="5413">$5,413<small>higher open</small></button>
+          </div>
+
+          <label class="f">Kind of coin</label>
+          <div class="cats" id="catSeg">
+            ${["Meme","AI","DeFi","Other"].map((c,i)=>`<button class="chip${i===0?" active":""}" data-v="${c}">${c}</button>`).join("")}
+          </div>
+
+          <div class="toggle-row">
+            <div>2-minute sniper limit
+              <small>For the first 2 minutes, one trade can buy at most 1% of the supply.</small></div>
+            <label class="toggle"><input type="checkbox" id="fSniper" checked><i></i></label>
+          </div>
+        </div>
+      </details>
+
+      <button class="btn btn-terra" id="launchBtn" style="width:100%;margin-top:24px;padding:16px;font-size:16px;border-radius:14px">
+        ${account ? "Launch coin" : "Connect a wallet to launch"}</button>
+      <div class="status" id="launchStatus">${DEMO?"Demo mode: the form and preview work, launching unlocks once contracts are deployed.":""}</div>
+    </div>
+
+    <div class="sticky-preview">
+      <div class="preview-card">
+        <div style="font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:14px">Preview</div>
+        <div class="coin-row">
+          <div class="avatar" id="pvAvatar" style="background:var(--terra);width:64px;height:64px;border-radius:18px;font-size:28px">?</div>
+          <div>
+            <b id="pvName" style="font-size:20px;font-family:Jost,sans-serif">Your coin</b><br>
+            <span id="pvTicker" style="color:var(--mute);font-weight:700">$TICKER</span>
+          </div>
+          <span class="badge v4" style="margin-left:auto">v4</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;font-size:13.5px">
+          <div><span style="color:var(--mute);font-weight:700">Paired with</span><br><b id="pvPair">OKB</b></div>
+          <div><span style="color:var(--mute);font-weight:700">Trade tax</span><br><b id="pvTax">3%</b></div>
+          <div><span style="color:var(--mute);font-weight:700">Starts at</span><br><b id="pvMcap">$3,211 market cap</b></div>
+          <div><span style="color:var(--mute);font-weight:700">Supply</span><br><b>1,000,000,000</b></div>
+        </div>
+        <div style="margin-top:20px;font-weight:700;font-size:13.5px" id="pvTaxTitle">Who the 3% tax pays</div>
+        <div class="taxbar" id="pvBar"></div>
+        <div class="legend" id="pvLegend"></div>
+        <p style="color:var(--ink-2);font-size:13px;line-height:1.6;margin:16px 0 0">
+        Liquidity is locked in the contract for good. The tax and split can never change after launch.</p>
+      </div>
+    </div>
   </div>`;
+
+  const upd = () => {
+    const name = $("#fName").value || "Your coin";
+    const sym = ($("#fSymbol").value || "TICKER").toUpperCase();
+    $("#pvName").textContent = name;
+    $("#pvTicker").textContent = "$"+sym;
+    if(!state.img){
+      const av=$("#pvAvatar"); av.textContent=sym[0]||"?"; av.style.background=colorFor(sym);
+    }
+    $("#pvPair").textContent = state.pair;
+    $("#pvTax").textContent = (state.tax/100)+"%";
+    $("#pvTaxTitle").textContent = `Who the ${state.tax/100}% tax pays`;
+    $("#pvMcap").textContent = "$"+state.mcap.toLocaleString("en-US")+" market cap";
+    let holder = state.holder, burn = state.burn;
+    if(burn>0 && holder<5) holder=5;
+    const creator = Math.max(0, 100-holder-burn);
+    $("#holderVal").textContent = holder+"%";
+    $("#burnVal").textContent = burn+"%";
+    $("#splitNote").textContent = burn>0 && state.holder<5
+      ? "Burn needs at least 5% to holders, so holders were raised to 5%." : "";
+    $("#pvBar").innerHTML =
+      `<div style="width:${creator}%;background:var(--terra)"></div>
+       <div style="width:${holder}%;background:var(--up)"></div>
+       <div style="width:${burn}%;background:var(--ink)"></div>`;
+    $("#pvLegend").innerHTML =
+      `<span><i class="dot" style="background:var(--terra)"></i>You ${creator}%</span>
+       <span><i class="dot" style="background:var(--up)"></i>Holders ${holder}%</span>
+       <span><i class="dot" style="background:var(--ink)"></i>Burn ${burn}%</span>`;
+  };
+  const segWire = (id, key, cast=v=>v) => $(id).addEventListener("click", e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll(id+" button").forEach(x=>x.classList.toggle("active",x===b));
+    state[key]=cast(b.dataset.v); upd();
+  });
+  segWire("#taxSeg","tax",Number);
+  segWire("#pairSeg","pair");
+  segWire("#mcapSeg","mcap",Number);
+  $("#catSeg").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#catSeg .chip").forEach(x=>x.classList.toggle("active",x===b));
+    state.cat=b.dataset.v;
+  });
+  $("#fName").addEventListener("input",upd);
+  $("#fSymbol").addEventListener("input",upd);
+  $("#holderRange").addEventListener("input",e=>{state.holder=+e.target.value;upd()});
+  $("#burnRange").addEventListener("input",e=>{state.burn=+e.target.value;upd()});
+  $("#drop").addEventListener("click",()=>$("#imgInput").click());
+  $("#imgInput").addEventListener("change",e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{ state.img=r.result;
+      $("#drop").innerHTML=`<img src="${r.result}" alt="">`;
+      $("#pvAvatar").innerHTML=`<img src="${r.result}" style="width:100%;height:100%;object-fit:cover;border-radius:18px" alt="">`;
+      upd(); };
+    r.readAsDataURL(f);
+  });
+  upd();
+
+  $("#launchBtn").addEventListener("click", async ()=>{
+    const st = $("#launchStatus");
+    if(DEMO){ st.textContent="Demo mode: deploy the contracts first (see README), then fill CONFIG.factory."; st.className="status err"; return; }
+    if(!account){ await connect(); return; }
+    try{
+      st.className="status"; st.textContent="Preparing launch…";
+      const name=$("#fName").value.trim(), symbol=$("#fSymbol").value.trim().toUpperCase();
+      if(!name||!symbol) throw new Error("Name and ticker are required.");
+      let holder=state.holder, burn=state.burn;
+      if(burn>0&&holder<5) holder=5;
+      if(holder+burn>100) throw new Error("Holder + burn cannot pass 100%.");
+      const pairAddr = state.pair==="OKB"?CONFIG.wokb:CONFIG.usdc;
+      const pairDec = state.pair==="OKB"?18:6;
+      const factory = new ethers.Contract(CONFIG.factory, FACTORY_ABI, signer);
+      const saltNonce = BigInt(Date.now());
+      const metadataURI = $("#fDesc").value.trim();
+      const predicted = await factory.predictCoinAddress(account,name,symbol,metadataURI,saltNonce);
+      // price: pair-per-coin at starting mcap; invert if coin is currency1
+      const pairPerCoin = state.pair==="OKB" ? (state.mcap/okbUsd)/1e9 : state.mcap/1e9;
+      const ratio = predicted.toLowerCase() < pairAddr.toLowerCase()
+        ? pairPerCoin * 10**(pairDec-18) : (1/pairPerCoin) * 10**(18-pairDec);
+      const sqrtPriceX96 = BigInt(Math.floor(Math.sqrt(ratio) * 2**96));
+      const devBuy = parseFloat($("#fDevBuy").value||"0");
+      const params = {name,symbol,metadataURI,pair:pairAddr,taxBps:state.tax,
+        holderBps:holder*100,burnBps:burn*100,sniperLimit:$("#fSniper").checked,
+        sqrtPriceX96,devBuyAmount:0n,saltNonce};
+      let tx;
+      if(state.pair==="OKB"){
+        tx = await factory.launch(params,{value:ethers.parseEther(String(devBuy||0))});
+      }else{
+        params.devBuyAmount = ethers.parseUnits(String(devBuy||0),6);
+        if(devBuy>0){
+          const usdc=new ethers.Contract(CONFIG.usdc,ERC20_ABI,signer);
+          const allow=await usdc.allowance(account,CONFIG.factory);
+          if(allow<params.devBuyAmount){ st.textContent="Approving USDC…";
+            await (await usdc.approve(CONFIG.factory,params.devBuyAmount)).wait(); }
+        }
+        tx = await factory.launch(params);
+      }
+      st.textContent="Launching… "+tx.hash;
+      await tx.wait();
+      st.className="status ok"; st.textContent="Launched. Your coin is live:";
+      location.hash = "#/coin/"+predicted;
+    }catch(e){ st.className="status err"; st.textContent = e.shortMessage||e.message; }
+  });
 }
 
+/* ---------------- docs ---------------- */
+function viewDocs(){
+  document.title = "How it works · BASTION";
+  setRail(false);
+  const sections = [
+    ["Start here","BASTION is a coin launchpad on X Layer. Coins trade on Uniswap v4 from the first block — there is no bonding curve and no graduation migration. Liquidity is locked in the contract permanently, supply is fixed at 1,000,000,000, and launching takes one transaction with no launch fee, only gas."],
+    ["Launch a coin","Pick a picture, a name and a ticker. Choose a trade tax of 1%, 3% or 5%, pair with OKB or USDC, and optionally buy first inside the same transaction so nobody can front-run you. The tax and its split are set once and can never change."],
+    ["The trade tax","Every buy and sell pays the tax in the pair coin, never in the coin itself, so nothing is dumped on the chart to pay anyone. You decide the split at launch: creator, holders, and buyback-and-burn."],
+    ["Coins that pay holders","If the creator shares the tax, holding earns OKB or USDC in proportion to how much is held. Nothing to stake and nothing to lock — claim whenever you like."],
+    ["Buy and sell","Trading costs the coin's own tax plus gas. There is no extra BASTION fee on top. Slippage is yours to set in the trade panel."],
+    ["Guard","Take-profit, stop-loss and buy-the-dip orders. You sign once, your coins stay in your wallet, and Guard takes 0.5% only when an order fills. Guard arrives in phase 2."],
+    ["Boost","A paid promotion slot that pins a coin in the featured spot and marks it with a badge. Boost arrives in phase 2."],
+    ["Watchlist and alerts","Star a coin to watch it. Price alerts arrive with the indexer in phase 2."],
+    ["What it costs","Launching: gas only. Trading: the coin's tax and gas. Claiming dividends: gas only. Guard: 0.5% when an order fills."],
+    ["Contracts","Factory and hook addresses will be listed here after deployment. Until then the app runs in clearly-labelled demo mode."],
+    ["Good to know","Graduated is a badge at about $60K market cap — nothing migrates. The optional sniper limit caps any single trade at 1% of supply for the first 2 minutes. Coins are volatile and can go to zero."],
+  ];
+  app.innerHTML = `
+  <div style="display:grid;grid-template-columns:220px minmax(0,1fr);gap:44px;padding:44px 0 70px" class="docs-grid">
+    <aside style="position:sticky;top:92px;align-self:start">
+      <div style="font-family:Jost,sans-serif;font-weight:700;font-size:19px;margin-bottom:14px">How BASTION works</div>
+      ${sections.map(([h],i)=>`<a href="#/docs" data-doc="${i}" style="display:block;padding:7px 10px;border-radius:9px;font-weight:600;font-size:14px;color:var(--ink-2)">${h}</a>`).join("")}
+    </aside>
+    <div style="max-width:720px">
+      <h1 style="font-size:42px;margin:0 0 8px">How BASTION works</h1>
+      ${sections.map(([h,p],i)=>`<h2 id="doc-${i}" style="font-size:25px;margin:34px 0 8px">${h}</h2>
+        <p style="color:var(--ink-2);line-height:1.72;margin:0;font-size:15.5px">${p}</p>`).join("")}
+    </div>
+  </div>`;
+  app.querySelectorAll("[data-doc]").forEach(a=>a.addEventListener("click",e=>{
+    e.preventDefault();
+    document.getElementById("doc-"+a.dataset.doc)?.scrollIntoView({behavior:"smooth",block:"start"});
+  }));
+}
+
+/* ---------------- router ---------------- */
 function route(){
   const hash = location.hash || "#/";
   const coinMatch = hash.match(/^#\/coin\/(0x[a-fA-F0-9]{40})$/);
-  if(coinMatch) return viewCoin(coinMatch[1]);
+  document.querySelectorAll("#navLinks a").forEach(a=>a.classList.remove("active"));
+  const mark = key => { const a=document.querySelector(`#navLinks a[data-nav="${key}"]`); if(a) a.classList.add("active"); };
+  window.scrollTo(0,0);
+  if(coinMatch){ mark("coins"); return viewCoin(coinMatch[1]); }
   if(hash.startsWith("#/launch")) return viewLaunch();
-  if(hash.startsWith("#/docs")) return viewDocs();
-  return viewHome();
+  if(hash.startsWith("#/docs")){ mark("docs"); return viewDocs(); }
+  if(hash.startsWith("#/app")){ mark("coins"); return viewApp(); }
+  return viewLanding();
 }
 window.addEventListener("hashchange", route);
 if(DEMO) $("#demoNote").textContent = " Demo mode: sample coins shown until contracts are deployed.";
 loadOkbPrice();
+updateTicker();
 route();
 </script>
 </body>
